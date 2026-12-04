@@ -3,6 +3,16 @@ const fs = require('fs');
 const app = express();
 
 app.use(express.json());
+const vault = require('./LEYA-VAULT/vaultManager');
+const trial = require('./LEYA-TRIAL/trialRoutes');
+const contracts = require('./LEYA-CONTRACTS/contractRoutes');
+const security = require('./LEYA-SECURITY/securityMiddleware');
+
+security.ataseazaSecuritate(app, [
+    (fs.existsSync('/app/data') ? '/app/data' : '.') + '/utilizatori-leya.json',
+    (fs.existsSync('/app/data') ? '/app/data' : '.') + '/oferte-leya.json',
+    (fs.existsSync('/app/data') ? '/app/data' : '.') + '/tarife-leya.json'
+]);
 app.use((req, res, next) => (/\.json$|^\/data|cdserver12/i.test(req.path) ? res.status(404).send('Not found') : next()));
 app.use(express.static('.'));
 
@@ -399,7 +409,16 @@ app.get('/api/client/date-personale', (req, res) => {
 process.on('uncaughtException', (err) => {
     console.error('Eroare prinsa in siguranta:', err.message);
 });
-
+vault.initializeazaVault(incarcaUtilizatori());
+vault.ataseazaRuteVault(app, incarcaUtilizatori, FISIER_UTILIZATORI);
+trial.ataseazaRuteTrial(app, {
+    incarcaUtilizatori,
+    incarcaTarife,
+    FISIER_UTILIZATORI,
+    FISIER_TARIFE,
+    SABLON_DOMENII
+});
+contracts.ataseazaRuteContracte(app);
 const PORT = process.env.PORT || 8080;
 app.listen(PORT, '0.0.0.0', () => {
     console.log("Platforma LEYA Multi-Firma ruleaza stabil pe portul " + PORT);
