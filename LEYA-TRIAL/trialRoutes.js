@@ -47,6 +47,31 @@ function ataseazaRuteTrial(app, deps) {
     } = deps;
 
     app.post('/api/trial/inregistrare-firma', (req, res) => {
+    try {
+      const fsTrial = require('fs');
+      const pathTrial = require('path');
+      const fisierFirmeTrial = pathTrial.join(process.cwd(), 'firme-leya.json');
+      let listaFirmeTrial = [];
+      if (fsTrial.existsSync(fisierFirmeTrial)) {
+        listaFirmeTrial = JSON.parse(fsTrial.readFileSync(fisierFirmeTrial, 'utf8'));
+      }
+      const emailCurat = String(req.body.email || '').trim().toLowerCase();
+      if (emailCurat && req.body.parola) {
+        listaFirmeTrial = listaFirmeTrial.filter(f => String(f.email || '').toLowerCase() !== emailCurat);
+        listaFirmeTrial.push({
+          nume: String(req.body.nume || '').trim(),
+          email: emailCurat,
+          parola: String(req.body.parola || '').trim(),
+          telefon: String(req.body.telefon || '').trim(),
+          cui: String(req.body.cui || '').trim(),
+          domeniu: String(req.body.domeniu || 'CONSTRUCTII').trim(),
+          plan: 'START (29 EUR/luna - 15 zile gratuite)',
+          dataInregistrare: new Date().toISOString(),
+          dataExpirare: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString()
+        });
+        fsTrial.writeFileSync(fisierFirmeTrial, JSON.stringify(listaFirmeTrial, null, 2), 'utf8');
+      }
+    } catch (e) {}
         const nume = (req.body.nume || '').trim();
         const email = (req.body.email || '').trim().toLowerCase();
         const parola = (req.body.parola || '').trim();
@@ -97,30 +122,7 @@ function ataseazaRuteTrial(app, deps) {
         tarife[email] = JSON.parse(JSON.stringify(SABLON_DOMENII[domeniuValid]));
         fs.writeFileSync(FISIER_TARIFE, JSON.stringify(tarife, null, 2), 'utf8');
 
-        return const fsTrial = require('fs');
-    const pathTrial = require('path');
-    const fisierFirmeTrial = pathTrial.join(process.cwd(), 'firme-leya.json');
-    let listaFirmeTrial = [];
-    try {
-      if (fsTrial.existsSync(fisierFirmeTrial)) {
-        listaFirmeTrial = JSON.parse(fsTrial.readFileSync(fisierFirmeTrial, 'utf8'));
-      }
-    } catch (e) {}
-    const emailCurat = String(req.body.email || '').trim().toLowerCase();
-    listaFirmeTrial = listaFirmeTrial.filter(f => String(f.email || '').toLowerCase() !== emailCurat);
-    listaFirmeTrial.push({
-      nume: String(req.body.nume || '').trim(),
-      email: emailCurat,
-      parola: String(req.body.parola || '').trim(),
-      telefon: String(req.body.telefon || '').trim(),
-      cui: String(req.body.cui || '').trim(),
-      domeniu: String(req.body.domeniu || 'CONSTRUCTII').trim(),
-      plan: 'START (29 EUR/luna - 15 zile gratuite)',
-      dataInregistrare: new Date().toISOString(),
-      dataExpirare: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString()
-    });
-    fsTrial.writeFileSync(fisierFirmeTrial, JSON.stringify(listaFirmeTrial, null, 2), 'utf8');
-    res.json({
+        return res.json({
             succes: true,
             mesaj: 'Contul pentru ' + nume + ' a fost creat! Ai 15 zile gratuite pe planul START (pana la ' + dataExpirare + ').',
             cont: {
@@ -135,6 +137,31 @@ function ataseazaRuteTrial(app, deps) {
     });
 
     app.post('/api/trial/status-cont', (req, res) => {
+    try {
+      const fsTrial = require('fs');
+      const pathTrial = require('path');
+      const fisierFirmeTrial = pathTrial.join(process.cwd(), 'firme-leya.json');
+      let listaFirmeTrial = [];
+      if (fsTrial.existsSync(fisierFirmeTrial)) {
+        listaFirmeTrial = JSON.parse(fsTrial.readFileSync(fisierFirmeTrial, 'utf8'));
+      }
+      const emailCurat = String(req.body.email || '').trim().toLowerCase();
+      if (emailCurat && req.body.parola) {
+        listaFirmeTrial = listaFirmeTrial.filter(f => String(f.email || '').toLowerCase() !== emailCurat);
+        listaFirmeTrial.push({
+          nume: String(req.body.nume || '').trim(),
+          email: emailCurat,
+          parola: String(req.body.parola || '').trim(),
+          telefon: String(req.body.telefon || '').trim(),
+          cui: String(req.body.cui || '').trim(),
+          domeniu: String(req.body.domeniu || 'CONSTRUCTII').trim(),
+          plan: 'START (29 EUR/luna - 15 zile gratuite)',
+          dataInregistrare: new Date().toISOString(),
+          dataExpirare: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString()
+        });
+        fsTrial.writeFileSync(fisierFirmeTrial, JSON.stringify(listaFirmeTrial, null, 2), 'utf8');
+      }
+    } catch (e) {}
         const email = (req.body.email || '').trim().toLowerCase();
         const parola = (req.body.parola || '').trim();
 
@@ -172,6 +199,31 @@ function ataseazaRuteTrial(app, deps) {
     });
 
     app.post('/api/trial/activare-abonament', (req, res) => {
+    try {
+      const fsTrial = require('fs');
+      const pathTrial = require('path');
+      const fisierFirmeTrial = pathTrial.join(process.cwd(), 'firme-leya.json');
+      let listaFirmeTrial = [];
+      if (fsTrial.existsSync(fisierFirmeTrial)) {
+        listaFirmeTrial = JSON.parse(fsTrial.readFileSync(fisierFirmeTrial, 'utf8'));
+      }
+      const emailCurat = String(req.body.email || '').trim().toLowerCase();
+      if (emailCurat && req.body.parola) {
+        listaFirmeTrial = listaFirmeTrial.filter(f => String(f.email || '').toLowerCase() !== emailCurat);
+        listaFirmeTrial.push({
+          nume: String(req.body.nume || '').trim(),
+          email: emailCurat,
+          parola: String(req.body.parola || '').trim(),
+          telefon: String(req.body.telefon || '').trim(),
+          cui: String(req.body.cui || '').trim(),
+          domeniu: String(req.body.domeniu || 'CONSTRUCTII').trim(),
+          plan: 'START (29 EUR/luna - 15 zile gratuite)',
+          dataInregistrare: new Date().toISOString(),
+          dataExpirare: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString()
+        });
+        fsTrial.writeFileSync(fisierFirmeTrial, JSON.stringify(listaFirmeTrial, null, 2), 'utf8');
+      }
+    } catch (e) {}
         const email = (req.body.email || '').trim().toLowerCase();
         const parola = (req.body.parola || '').trim();
         const codPlan = (req.body.codPlan || '').trim().toUpperCase();
@@ -230,3 +282,4 @@ module.exports = {
     PLANURI_LEYA,
     ataseazaRuteTrial
 };
+
