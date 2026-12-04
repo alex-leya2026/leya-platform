@@ -486,10 +486,13 @@
         </div>
 
         <div style="background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 14px; font-size: 13px; color: #cbd5e1;">
-            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin-bottom: 8px;">
-                <input type="checkbox" id="trialAcordContract" required style="margin-top: 3px;">
-                <span>Am citit și accept <strong>Contractul de testare gratuită (15 zile — plan START 29 €/lună)</strong>. Înțeleg că toate cele 3 oferte sunt prezentate transparent, nu sunt obligat să cumpăr și nu se retrag bani automat după expirare. <button type="button" onclick="leyaVeziContractPreview('TESTARE')" style="background: none; border: none; color: #38bdf8; text-decoration: underline; cursor: pointer; padding: 0; font-size: 13px;">Vezi clauzele contractului</button></span>
-            </label>
+            <div style="margin-bottom: 8px;">
+                <label style="display: inline-flex; align-items: flex-start; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="trialAcordContract" required style="margin-top: 3px;">
+                    <span>Am citit și accept <strong>Contractul de testare gratuită (15 zile — plan START 29 €/lună)</strong>. Înțeleg că toate cele 3 oferte sunt prezentate transparent, nu sunt obligat să cumpăr și nu se retrag bani automat după expirare.</span>
+                </label>
+                <button type="button" onclick="leyaVeziContractPreview('TESTARE')" style="margin-left: 6px; background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 12px; font-weight: bold;">Vezi clauzele contractului</button>
+            </div>
             <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
                 <input type="checkbox" id="trialAcordGdpr" required style="margin-top: 3px;">
                 <span>Sunt de acord cu prelucrarea datelor conform politicii <strong>GDPR LEYA</strong>.</span>
@@ -508,6 +511,3 @@
             <select id="abPlan" style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
                 <option value="START">1. START — 29 €/lună (1 domeniu, max 15 oferte/clienți)</option>
                 <option value="STANDARD">2. STANDARD — 59 €/lună (3 domenii, nelimitat)</option>
-                <option value="PRO">3. PRO — 99 €/lună (5 domenii, echipă, suport 24/7)</option>
-            </select>
-        </div>
