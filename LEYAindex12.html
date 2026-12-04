@@ -491,7 +491,7 @@
                     <input type="checkbox" id="trialAcordContract" required style="margin-top: 3px;">
                     <span>Am citit și accept <strong>Contractul de testare gratuită (15 zile — plan START 29 €/lună)</strong>. Înțeleg că toate cele 3 oferte sunt prezentate transparent, nu sunt obligat să cumpăr și nu se retrag bani automat după expirare.</span>
                 </label>
-                <button type="button" onclick="leyaVeziContractPreview('TESTARE')" style="margin-left: 6px; background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 12px; font-weight: bold;">Vezi clauzele contractului</button>
+                <button type="button" onclick="document.getElementById('leyaClauzeTitlu').innerText='CONTRACT DE TESTARE GRATUITĂ (15 ZILE) — PLAN START (29 €/LUNĂ)'; document.getElementById('leyaClauzeModal').style.display='flex';" style="margin-left: 6px; background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: bold;">Vezi clauzele contractului</button>
             </div>
             <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
                 <input type="checkbox" id="trialAcordGdpr" required style="margin-top: 3px;">
