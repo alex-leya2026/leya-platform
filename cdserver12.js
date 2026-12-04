@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const fs = require('fs');
 const app = express();
 
@@ -151,8 +151,48 @@ app.post('/api/auth/login', (req, res) => {
     const email = (req.body.email || '').trim().toLowerCase();
     const parola = (req.body.parola || '').trim();
     const utilizatori = incarcaUtilizatori();
-    const gasit = utilizatori.find(u => u.email.toLowerCase() === email && u.parola === parola);
+    let gasit = utilizatori.find(u => u.email.toLowerCase() === email && u.parola === parola);
+    if (!gasit) {
+        try {
+            const fsLeya = require('fs');
+            if (fsLeya.existsSync('./firme-leya.json')) {
+                const firmeTrial = JSON.parse(fsLeya.readFileSync('./firme-leya.json', 'utf8'));
+                const fGasita = firmeTrial.find(f => f.email && f.email.toLowerCase() === email && f.parola === parola);
+                if (fGasita) {
+                    gasit = {
+                        nume: fGasita.nume,
+                        email: fGasita.email,
+                        parola: fGasita.parola,
+                        rol: 'FIRMA',
+                        domeniu: fGasita.domeniu || 'CONSTRUCTII',
+                        plan: fGasita.plan || 'START (15 zile gratuite)',
+                        dataExpirare: fGasita.dataExpirare
+                    };
+                }
+            }
+        } catch (e) {}
+    }
 
+        if (!gasit) {
+        try {
+            const fsLeya = require('fs');
+            if (fsLeya.existsSync('./firme-leya.json')) {
+                const firmeSalvate = JSON.parse(fsLeya.readFileSync('./firme-leya.json', 'utf8'));
+                const fGasita = firmeSalvate.find(f => f.email && f.email.toLowerCase() === String(email || user || '').toLowerCase() && f.parola === parola);
+                if (fGasita) {
+                    gasit = {
+                        nume: fGasita.nume,
+                        email: fGasita.email,
+                        parola: fGasita.parola,
+                        rol: 'FIRMA',
+                        domeniu: fGasita.domeniu || 'CONSTRUCTII',
+                        plan: fGasita.plan || 'START (15 zile gratuite)',
+                        dataExpirare: fGasita.dataExpirare
+                    };
+                }
+            }
+        } catch (e) {}
+    }
     if (!gasit) {
         return res.status(401).json({ succes: false, mesaj: "User sau parola gresita!" });
     }
@@ -423,3 +463,4 @@ const PORT = process.env.PORT || 8080;
 app.listen(PORT, '0.0.0.0', () => {
     console.log("Platforma LEYA Multi-Firma ruleaza stabil pe portul " + PORT);
 });
+
