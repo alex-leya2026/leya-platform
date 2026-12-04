@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ro">
 <head>
   <meta charset="UTF-8">
@@ -416,7 +416,7 @@
       }
     });
   </script>
-  <!-- MODUL LEYA-TRIAL + LEYA-CONTRACTS + LEYA-SECURITY PE PRIMA PAGINA -->
+<!-- MODUL LEYA-TRIAL + LEYA-CONTRACTS + LEYA-SECURITY PE PRIMA PAGINA -->
 <section id="leya-abonamente-trial" style="max-width: 1100px; margin: 40px auto; padding: 28px; background: #0f172a; color: #f8fafc; border-radius: 16px; border: 1px solid #334155; font-family: Arial, sans-serif;">
     <div style="text-align: center; margin-bottom: 26px;">
         <span style="background: #10b981; color: #052e16; font-weight: bold; padding: 5px 14px; border-radius: 20px; font-size: 13px;">ÎNREGISTRARE FIRMĂ & ABONAMENTE LEYA</span>
@@ -424,9 +424,7 @@
         <p style="margin: 0; color: #94a3b8; font-size: 15px;">Un singur cont, același user și aceeași parolă pe toată durata colaborării. Fără obligații și fără retrageri automate după cele 15 zile.</p>
     </div>
 
-    <!-- CELE 3 OFERTE OFICIALE -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 30px;">
-        <!-- 1. START -->
         <div style="background: #1e293b; border: 2px solid #10b981; border-radius: 12px; padding: 20px; position: relative;">
             <span style="position: absolute; top: -12px; right: 14px; background: #10b981; color: #052e16; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 12px;">15 ZILE GRATUITE</span>
             <h3 style="margin: 0 0 6px; color: #10b981; font-size: 20px;">1. START</h3>
@@ -440,7 +438,6 @@
             </ul>
         </div>
 
-        <!-- 2. STANDARD -->
         <div style="background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 20px;">
             <h3 style="margin: 0 0 6px; color: #38bdf8; font-size: 20px;">2. STANDARD</h3>
             <div style="font-size: 28px; font-weight: bold; margin-bottom: 12px;">59 € <span style="font-size: 14px; color: #94a3b8; font-weight: normal;">/ lună</span></div>
@@ -453,7 +450,6 @@
             </ul>
         </div>
 
-        <!-- 3. PRO -->
         <div style="background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 20px;">
             <h3 style="margin: 0 0 6px; color: #f59e0b; font-size: 20px;">3. PRO</h3>
             <div style="font-size: 28px; font-weight: bold; margin-bottom: 12px;">99 € <span style="font-size: 14px; color: #94a3b8; font-weight: normal;">/ lună</span></div>
@@ -467,21 +463,19 @@
         </div>
     </div>
 
-    <!-- BUTOANE COMUTARE FORMULAR -->
     <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;">
         <button type="button" onclick="leyaComutaTab('TRIAL')" id="btnTabTrial" style="padding: 10px 18px; border-radius: 8px; border: none; background: #10b981; color: #052e16; font-weight: bold; cursor: pointer;">1. Firmă nouă — 15 zile gratuite (START)</button>
         <button type="button" onclick="leyaComutaTab('ABONAMENT')" id="btnTabAbonament" style="padding: 10px 18px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-weight: bold; cursor: pointer;">2. Am cont — Activează Abonament (29€ / 59€ / 99€)</button>
     </div>
 
-    <!-- FORMULAR 1: INREGISTRARE FIRMA TRIAL 15 ZILE -->
-    <form id="formLeyaTrial" onsubmit="leyaTrimiteTrial(event)" style="background: #1e293b; padding: 22px; border-radius: 12px; border: 1px solid #334155;">
+    <form id="formLeyaTrial" autocomplete="off" onsubmit="leyaTrimiteTrial(event)" style="background: #1e293b; padding: 22px; border-radius: 12px; border: 1px solid #334155;">
         <h3 style="margin-top: 0; color: #10b981;">Creare cont firmă — 15 zile gratuite pe planul START (29 €/lună după trial)</h3>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px;">
-            <input type="text" id="trialNumeFirma" placeholder="Numele firmei (ex: SC Construct SRL)" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
-            <input type="text" id="trialCui" placeholder="CUI Firmă (opțional)" style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
-            <input type="email" id="trialEmail" placeholder="Email firmă (User conectare)" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
-            <input type="password" id="trialParola" placeholder="Alege o parolă (min. 6 caractere)" minlength="6" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
-            <input type="text" id="trialTelefon" placeholder="Telefon contact" style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
+            <input type="text" id="trialNumeFirma" autocomplete="off" placeholder="Numele firmei (ex: SC Construct SRL)" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
+            <input type="text" id="trialCui" autocomplete="off" placeholder="CUI Firmă (opțional)" style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
+            <input type="email" id="trialEmail" name="firma_user_nou" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="Email firmă (User conectare)" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
+            <input type="password" id="trialParola" name="firma_parola_noua" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Alege o parolă (min. 6 caractere)" minlength="6" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
+            <input type="text" id="trialTelefon" autocomplete="off" placeholder="Telefon contact" style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
             <select id="trialDomeniu" style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
                 <option value="CONSTRUCTII">Domeniu: Construcții & Renovări</option>
                 <option value="INSTALATII">Domeniu: Instalații Sanitare & Termice</option>
@@ -494,7 +488,7 @@
         <div style="background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 14px; font-size: 13px; color: #cbd5e1;">
             <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin-bottom: 8px;">
                 <input type="checkbox" id="trialAcordContract" required style="margin-top: 3px;">
-                <span>Am citit și accept <strong>Contractul de testare gratuită (15 zile — plan START 29 €/lună)</strong>. Înțeleg că toate cele 3 oferte sunt prezentate transparent, nu sunt obligat să cumpăr și nu se retrag bani automat după expirare. <a href="javascript:void(0)" onclick="leyaVeziContractPreview('TESTARE')" style="color: #38bdf8; text-decoration: underline;">Vezi clauzele contractului</a></span>
+                <span>Am citit și accept <strong>Contractul de testare gratuită (15 zile — plan START 29 €/lună)</strong>. Înțeleg că toate cele 3 oferte sunt prezentate transparent, nu sunt obligat să cumpăr și nu se retrag bani automat după expirare. <button type="button" onclick="leyaVeziContractPreview('TESTARE')" style="background: none; border: none; color: #38bdf8; text-decoration: underline; cursor: pointer; padding: 0; font-size: 13px;">Vezi clauzele contractului</button></span>
             </label>
             <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
                 <input type="checkbox" id="trialAcordGdpr" required style="margin-top: 3px;">
@@ -505,23 +499,15 @@
         <button type="submit" style="width: 100%; padding: 12px; background: #10b981; color: #052e16; font-weight: bold; font-size: 16px; border: none; border-radius: 8px; cursor: pointer;">Activează contul și cele 15 zile gratuite</button>
     </form>
 
-    <!-- FORMULAR 2: ACTIVARE ABONAMENT PLATIT PE ACELASI CONT -->
-    <form id="formLeyaAbonament" onsubmit="leyaTrimiteAbonament(event)" style="display: none; background: #1e293b; padding: 22px; border-radius: 12px; border: 1px solid #334155;">
+    <form id="formLeyaAbonament" autocomplete="off" onsubmit="leyaTrimiteAbonament(event)" style="display: none; background: #1e293b; padding: 22px; border-radius: 12px; border: 1px solid #334155;">
         <h3 style="margin-top: 0; color: #38bdf8;">Activare Abonament Plătit (păstrezi același user, parolă și date)</h3>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px;">
-            <input type="text" id="abNumeFirma" placeholder="Numele firmei" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
-            <input type="email" id="abEmail" placeholder="Email cont existent (User)" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
-            <input type="password" id="abParola" placeholder="Parola contului tău" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
+            <input type="text" id="abNumeFirma" autocomplete="off" placeholder="Numele firmei" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
+            <input type="email" id="abEmail" name="firma_user_existent" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="Email cont existent (User)" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
+            <input type="password" id="abParola" name="firma_parola_existenta" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Parola contului tău" required style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
             <select id="abPlan" style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
                 <option value="START">1. START — 29 €/lună (1 domeniu, max 15 oferte/clienți)</option>
                 <option value="STANDARD">2. STANDARD — 59 €/lună (3 domenii, nelimitat)</option>
                 <option value="PRO">3. PRO — 99 €/lună (5 domenii, echipă, suport 24/7)</option>
             </select>
         </div>
-
-        <div style="background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 14px; font-size: 13px; color: #cbd5e1;">
-            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
-                <input type="checkbox" id="abAcordContract" required style="margin-top: 3px;">
-</body><div id="leyaRaspunsBox" style="display: none; margin-top: 18px; padding: 14px; border-radius: 8px; background: #052e16; border: 1px solid #10b981; color: #dcfce7; font-size: 14px;"></div>
-</section>
-</html>
