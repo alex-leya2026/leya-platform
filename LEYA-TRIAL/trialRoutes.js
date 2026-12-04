@@ -1,4 +1,4 @@
-const fs = require('fs');
+﻿const fs = require('fs');
 const vault = require('../LEYA-VAULT/vaultManager');
 
 const PLANURI_LEYA = {
@@ -97,7 +97,30 @@ function ataseazaRuteTrial(app, deps) {
         tarife[email] = JSON.parse(JSON.stringify(SABLON_DOMENII[domeniuValid]));
         fs.writeFileSync(FISIER_TARIFE, JSON.stringify(tarife, null, 2), 'utf8');
 
-        return res.json({
+        return const fsTrial = require('fs');
+    const pathTrial = require('path');
+    const fisierFirmeTrial = pathTrial.join(process.cwd(), 'firme-leya.json');
+    let listaFirmeTrial = [];
+    try {
+      if (fsTrial.existsSync(fisierFirmeTrial)) {
+        listaFirmeTrial = JSON.parse(fsTrial.readFileSync(fisierFirmeTrial, 'utf8'));
+      }
+    } catch (e) {}
+    const emailCurat = String(req.body.email || '').trim().toLowerCase();
+    listaFirmeTrial = listaFirmeTrial.filter(f => String(f.email || '').toLowerCase() !== emailCurat);
+    listaFirmeTrial.push({
+      nume: String(req.body.nume || '').trim(),
+      email: emailCurat,
+      parola: String(req.body.parola || '').trim(),
+      telefon: String(req.body.telefon || '').trim(),
+      cui: String(req.body.cui || '').trim(),
+      domeniu: String(req.body.domeniu || 'CONSTRUCTII').trim(),
+      plan: 'START (29 EUR/luna - 15 zile gratuite)',
+      dataInregistrare: new Date().toISOString(),
+      dataExpirare: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString()
+    });
+    fsTrial.writeFileSync(fisierFirmeTrial, JSON.stringify(listaFirmeTrial, null, 2), 'utf8');
+    res.json({
             succes: true,
             mesaj: 'Contul pentru ' + nume + ' a fost creat! Ai 15 zile gratuite pe planul START (pana la ' + dataExpirare + ').',
             cont: {
