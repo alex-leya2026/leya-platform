@@ -881,8 +881,75 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
+<style>
+  aside, .sidebar, nav { max-width: 240px !important; width: 240px !important; flex-shrink: 0 !important; }
+</style>
+<script>
+window.addEventListener('load', function() {
+  const rol = localStorage.getItem('leya_rol');
+  const nume = localStorage.getItem('leya_nume') || 'Firmă Parteneră';
+  const domeniu = localStorage.getItem('leya_domeniu') || 'CURĂȚENIE';
+  const email = localStorage.getItem('leya_email') || '';
+
+  if (rol === 'FIRMA') {
+    // 1. Curatam bara neagra din stanga: lasam doar Dashboard, Preturile Mele, Export PDF
+    const btnAdmin = ['Clienți (+ User/Parolă)', 'Calculator Tehnic', 'Firme Multiple'];
+    document.querySelectorAll('aside a, aside button, nav a, nav button').forEach(function(el) {
+      if (btnAdmin.includes((el.textContent || '').trim())) el.style.display = 'none';
+    });
+
+    // 2. Ascundem vechiul container din dreapta (daca exista) si afisam panoul curat al firmei chiar langa bara neagra
+    const sidebar = document.querySelector('aside, .sidebar, nav');
+    if (sidebar && sidebar.parentElement) {
+      Array.from(sidebar.parentElement.children).forEach(function(child) {
+        if (child !== sidebar) child.style.display = 'none';
+      });
+
+      const panouFirma = document.createElement('div');
+      panouFirma.id = 'panouPrivatFirma';
+      panouFirma.style.cssText = 'flex:1; min-height:100vh; background:#f1f5f9; padding:28px 32px; font-family:"Segoe UI",sans-serif; color:#0f172a; box-sizing:border-box; overflow-y:auto;';
+      panouFirma.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px; background:#fff; padding:18px 22px; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,0.05);">
+          <div>
+            <h1 style="margin:0; font-size:24px; color:#0f172a;">Bun venit, ${nume}!</h1>
+            <div style="margin-top:4px; font-size:13px; color:#64748b;">Domeniu dedicat: <strong style="color:#0284c7;">${domeniu}</strong> • Cont: <strong>${email}</strong></div>
+          </div>
+          <div style="text-align:right; font-size:12px; color:#475569;">
+            <div>Contact & Contracte Platformă:</div>
+            <a href="mailto:leyaplatform@gmail.com" style="color:#0284c7; font-weight:700; font-size:13px; text-decoration:none;">leyaplatform@gmail.com</a>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); gap:16px; margin-bottom:24px;">
+          <div style="background:#fff; padding:20px; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,0.05);">
+            <div style="font-size:13px; color:#64748b; font-weight:600;">Număr Cereri (${domeniu})</div>
+            <div id="nrCereriFirma" style="font-size:32px; font-weight:800; color:#0f172a; margin-top:6px;">0</div>
+          </div>
+          <div style="background:#fff; padding:20px; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,0.05);">
+            <div style="font-size:13px; color:#64748b; font-weight:600;">Număr Oferte Generate</div>
+            <div id="nrOferteFirma" style="font-size:32px; font-weight:800; color:#0284c7; margin-top:6px;">0</div>
+          </div>
+          <div style="background:#fff; padding:20px; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,0.05);">
+            <div style="font-size:13px; color:#64748b; font-weight:600;">Abonament Activ</div>
+            <div style="font-size:17px; font-weight:800; color:#059669; margin-top:10px;">15 Zile Gratuite</div>
+          </div>
+        </div>
+
+        <div style="background:#fff; padding:22px; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,0.05);">
+          <h3 style="margin:0 0 8px; font-size:17px; color:#0f172a;">Evoluția cererilor și ofertelor</h3>
+          <p style="margin:0; color:#64748b; font-size:14px; line-height:1.5;">
+            Configurează tarifele firmei tale din butonul <strong>„Prețurile Mele”</strong> din meniul din stânga. Fiecare cerere primită pe domeniul <strong>${domeniu}</strong> va fi calculată automat după prețurile tale și va apărea aici spre aprobare.
+          </p>
+        </div>
+      `;
+      sidebar.parentElement.appendChild(panouFirma);
+    }
+  }
+});
+</script>
 </body>
 </html>
+
 
 
 
