@@ -155,8 +155,8 @@ app.post('/api/auth/login', (req, res) => {
     if (!gasit) {
         try {
             const fsLeya = require('fs');
-            if (fsLeya.existsSync('./firme-leya.json')) {
-                const firmeTrial = JSON.parse(fsLeya.readFileSync('./firme-leya.json', 'utf8'));
+            if (fsLeya.existsSync(''+require('path').join(__dirname,'firme-leya.json')+'')) {
+                const firmeTrial = JSON.parse(fsLeya.readFileSync(''+require('path').join(__dirname,'firme-leya.json')+'', 'utf8'));
                 const fGasita = firmeTrial.find(f => f.email && f.email.toLowerCase() === email && f.parola === parola);
                 if (fGasita) {
                     gasit = {
@@ -176,8 +176,8 @@ app.post('/api/auth/login', (req, res) => {
         if (!gasit) {
         try {
             const fsLeya = require('fs');
-            if (fsLeya.existsSync('./firme-leya.json')) {
-                const firmeSalvate = JSON.parse(fsLeya.readFileSync('./firme-leya.json', 'utf8'));
+            if (fsLeya.existsSync(''+require('path').join(__dirname,'firme-leya.json')+'')) {
+                const firmeSalvate = JSON.parse(fsLeya.readFileSync(''+require('path').join(__dirname,'firme-leya.json')+'', 'utf8'));
                 const fGasita = firmeSalvate.find(f => f.email && f.email.toLowerCase() === String(email || user || '').toLowerCase() && f.parola === parola);
                 if (fGasita) {
                     gasit = {
@@ -463,4 +463,5 @@ const PORT = process.env.PORT || 8080;
 app.listen(PORT, '0.0.0.0', () => {
     console.log("Platforma LEYA Multi-Firma ruleaza stabil pe portul " + PORT);
 });
+
 
