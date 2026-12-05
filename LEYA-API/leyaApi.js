@@ -2,7 +2,8 @@
 const path = require('path');
 const crypto = require('crypto');
 
-const DIR_ARHIVA = path.join(__dirname, '..', 'LEYA-ARHIVA-DOSARE');
+const BASE_STORAGE = fs.existsSync('/data') ? '/data' : path.join(__dirname, '..');
+const DIR_ARHIVA = path.join(BASE_STORAGE, 'LEYA-ARHIVA-DOSARE');
 if (!fs.existsSync(DIR_ARHIVA)) {
   fs.mkdirSync(DIR_ARHIVA, { recursive: true });
 }
@@ -15,8 +16,8 @@ function arhiveazaPermanent(tipDosar, inregistrare) {
     fs.writeFileSync(fisier, JSON.stringify(lista, null, 2), 'utf8');
   } catch (e) {}
 }
-const DIR_FIRME = path.join(__dirname, '..', 'LEYA-FIRME-IZOLATE');
-const FISIER_INDEX_FIRME = path.join(__dirname, '..', 'firme-leya.json');
+const DIR_FIRME = path.join(BASE_STORAGE, 'LEYA-FIRME-IZOLATE');
+const FISIER_INDEX_FIRME = path.join(BASE_STORAGE, 'firme-leya.json');
 
 if (!fs.existsSync(DIR_FIRME)) {
   fs.mkdirSync(DIR_FIRME, { recursive: true });
@@ -177,6 +178,7 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
 }
 
 module.exports = { ataseazaLeyaApi: ataseazaLeyaApi, salveazaFirmaIzolata: salveazaFirmaIzolata };
+
 
 
 
