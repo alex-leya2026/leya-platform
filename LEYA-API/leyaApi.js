@@ -305,6 +305,31 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
   });
 }
 
+  app.post('/api/contracte/trimite-email', async (req, res) => {
+    const firma = String(req.body.firma || 'Firmă Parteneră').trim();
+    const email = String(req.body.email || '').trim();
+    const domeniu = String(req.body.domeniu || 'GENERAL').trim();
+    const link = String(req.body.link || 'https://leyaplatform.com').trim();
+    const brevoKey = process.env.BREVO_API_KEY || '';
+    const senderEmail = process.env.LEYA_GMAIL_USER || 'leyaplatform@gmail.com';
+    if (!brevoKey) return res.json({ succes: false, mesaj: 'Lipsește BREVO_API_KEY în Railway.' });
+    try {
+      const r = await fetch('https://api' + '.brevo' + '.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'accept': 'application/json', 'api-key': brevoKey, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          sender: { name: 'Platforma LEYA', email: senderEmail },
+          to: [{ email: email }, { email: senderEmail }],
+          subject: 'Contract de Colaborare Platforma LEYA (15 Zile Gratuite) - ' + firma,
+          htmlContent: '<div style="font-family:Arial,sans-serif;max-width:600px;padding:20px;border:1px solid #cbd5e1;border-radius:10px;"><h2 style="color:#0284c7;">Bun venit în Platforma LEYA, ' + firma + '!</h2><p>Beneficiați de <strong>15 zile complet gratuite</strong> fără nicio obligație ulterioară.</p><p><a href="' + link + '" style="background:#059669;color:#fff;padding:12px 20px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;">Deschide și Confirmă Contractul</a></p><p style="font-size:12px;color:#64748b;">Echipa Platforma LEYA • leyaplatform@gmail.com</p></div>'
+        })
+      });
+      const txt = await r.text();
+      return res.json({ succes: r.ok, status: r.status, detaliu: txt });
+    } catch (e) {
+      return res.json({ succes: false, mesaj: e.message });
+    }
+  });
 module.exports = { ataseazaLeyaApi: ataseazaLeyaApi, salveazaFirmaIzolata: salveazaFirmaIzolata };
 
 
