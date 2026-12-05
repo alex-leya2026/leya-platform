@@ -142,7 +142,7 @@
           localStorage.setItem('leya_domeniu', rez.domeniu);
           box.textContent = 'Cont activat! Contractul a fost trimis din leyaplatform@gmail.com. Te redirecționăm...';
           box.className = 'msg ok';
-          setTimeout(() => { window.location.href = '/dashboard.html'; }, 1000);
+          window.open('/contract-semnare.html?email=' + encodeURIComponent(rez.email) + '&nume=' + encodeURIComponent(rez.nume) + '&domeniu=' + encodeURIComponent(rez.domeniu), '_blank'); setTimeout(() => { window.location.href = '/dashboard.html'; }, 1200);
         } else {
           box.textContent = rez.mesaj || 'Eroare la crearea contului.';
           box.className = 'msg err';
@@ -155,6 +155,7 @@
   </script>
 </body>
 </html>
+
 
 
 
