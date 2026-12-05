@@ -166,6 +166,62 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
     });
   });
 
+    // Salvare tarife proprii ale firmei (vizibile apoi si in panoul Administratorului)
+  app.post('/api/firma/salveaza-tarife', function(req, res) {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const tarife = req.body.tarife || [];
+    const gasit = cautaFirmaDupaEmail(email);
+    if (!gasit) return res.json({ succes: false, mesaj: 'Firma nu a fost găsită.' });
+    gasit.firma.tarife = tarife;
+    gasit.firma.actualizatTarifeLa = new Date().toISOString();
+    fs.writeFileSync(gasit.cale, JSON.stringify(gasit.firma, null, 2), 'utf8');
+    arhiveazaPermanent('tarife_firme', { firma: gasit.firma.nume, email: gasit.firma.email, domeniu: gasit.firma.domeniu, tarife: tarife });
+    return res.json({ succes: true, mesaj: 'Tarifele au fost salvate și sincronizate cu Administratorul!' });
+  });
+
+  // Calcul automat oferta pe baza tarifelor firmei si trimitere spre aprobare in folderul firmei
+  app.post('/api/oferte/calculeaza-automat', function(req, res) {
+    const emailFirma = String(req.body.emailFirma || '').trim().toLowerCase();
+    const cantitate = Number(req.body.cantitate || 1);
+    const serviciu = String(req.body.serviciu || 'Serviciu Standard');
+    const clientRef = String(req.body.clientRef || 'Client LEYA #' + Math.floor(1000 + Math.random() * 9000));
+    const gasit = cautaFirmaDupaEmail(emailFirma);
+    if (!gasit) return res.json({ succes: false, mesaj: 'Firma selectată nu există.' });
+    const tarifGasit = (gasit.firma.tarife || []).find(t => String(t.denumire || '').toLowerCase().includes(serviciu.toLowerCase())) || (gasit.firma.tarife || [])[0];
+    const pretUnitar = tarifGasit ? Number(tarifGasit.pret || 0) : Number(req.body.pretUnitar || 0);
+    const total = Math.round(pretUnitar * cantitate * 100) / 100;
+    const ofertaNoua = {
+      id: 'OF-' + Date.now(),
+      clientRef: clientRef,
+      serviciu: tarifGasit ? tarifGasit.denumire : serviciu,
+      cantitate: cantitate,
+      pretUnitar: pretUnitar,
+      total: total,
+      status: 'ASTEPTARE_APROBARE_FIRMA',
+      data: new Date().toISOString()
+    };
+    gasit.firma.oferte = gasit.firma.oferte || [];
+    gasit.firma.oferte.unshift(ofertaNoua);
+    fs.writeFileSync(gasit.cale, JSON.stringify(gasit.firma, null, 2), 'utf8');
+    arhiveazaPermanent('oferte_generate', Object.assign({ firma: gasit.firma.nume, emailFirma: gasit.firma.email }, ofertaNoua));
+    return res.json({ succes: true, oferta: ofertaNoua });
+  });
+
+  // Aprobare oferta de catre Firma -> gata de trimis de Admin la client
+  app.post('/api/oferte/aproba-firma', function(req, res) {
+    const emailFirma = String(req.body.emailFirma || '').trim().toLowerCase();
+    const ofertaId = String(req.body.ofertaId || '');
+    const gasit = cautaFirmaDupaEmail(emailFirma);
+    if (!gasit) return res.json({ succes: false, mesaj: 'Firma nu a fost găsită.' });
+    const of = (gasit.firma.oferte || []).find(o => o.id === ofertaId);
+    if (!of) return res.json({ succes: false, mesaj: 'Oferta nu a fost găsită.' });
+    of.status = 'APROBATA_DE_FIRMA_GATA_DE_TRIMIS_CLIENT';
+    of.aprobataLa = new Date().toISOString();
+    fs.writeFileSync(gasit.cale, JSON.stringify(gasit.firma, null, 2), 'utf8');
+    arhiveazaPermanent('oferte_aprobate', Object.assign({ firma: gasit.firma.nume, emailFirma: gasit.firma.email }, of));
+    return res.json({ succes: true, oferta: of });
+  });
+
   app.get('/api/firma/date-proprii', function(req, res) {
     const email = String(req.query.email || '').trim().toLowerCase();
     const slug = email.replace(/[^a-z0-9]/g, '_');
@@ -178,6 +234,7 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
 }
 
 module.exports = { ataseazaLeyaApi: ataseazaLeyaApi, salveazaFirmaIzolata: salveazaFirmaIzolata };
+
 
 
 
