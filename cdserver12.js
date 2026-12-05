@@ -459,11 +459,14 @@ trial.ataseazaRuteTrial(app, {
     SABLON_DOMENII
 });
 contracts.ataseazaRuteContracte(app);
-const { ataseazaLeyaApi } = require('./LEYA-API/leyaApi'); ataseazaLeyaApi(app, incarcaUtilizatori);r
+const { ataseazaLeyaApi } = require('./LEYA-API/leyaApi'); ataseazaLeyaApi(app, incarcaUtilizatori);
+const PORT = process.env.PORT
  || 8080;
 app.listen(PORT, '0.0.0.0', () => {
     console.log("Platforma LEYA Multi-Firma ruleaza stabil pe portul " + PORT);
 });
+
+
 
 
 
