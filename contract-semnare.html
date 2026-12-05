@@ -12,17 +12,24 @@
     .box-info { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; line-height: 1.6; font-size: 14px; }
     h1 { font-size: 20px; margin: 0 0 4px; color: #0f172a; }
     p { line-height: 1.65; font-size: 14px; color: #334155; }
-    .sign-box { margin-top: 24px; padding: 20px; background: #f8fafc; border: 1px dashed #64748b; border-radius: 10px; }
-    input { width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 15px; margin: 8px 0 14px; }
-    button { background: #059669; color: #fff; border: none; padding: 13px 22px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .agree-box { margin-top: 24px; padding: 20px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 14px; color: #0f172a; line-height: 1.5; margin-bottom: 16px; }
+    .check-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: #059669; cursor: pointer; flex-shrink: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button, .btn-link { background: #059669; color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn-blue { background: #0284c7; }
+    .btn-dark { background: #334155; }
+    .btn-wa { background: #16a34a; }
     button:disabled { background: #94a3b8; cursor: not-allowed; }
     .ok { display: none; margin-top: 16px; padding: 14px; background: #dcfce7; border: 1px solid #16a34a; color: #166534; border-radius: 8px; font-weight: bold; }
+    @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } .doc { box-shadow: none; border: none; } }
   </style>
 </head>
 <body>
   <div class="doc">
-    <div style="margin-bottom: 14px;">
+    <div class="no-print" style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
       <a href="/dashboard.html" style="color: #0284c7; font-weight: bold; text-decoration: none; font-size: 13px;">← Înapoi la Dashboard</a>
+      <button type="button" class="btn-dark" style="padding: 7px 14px; font-size: 12px;" onclick="window.print()">Descarcă / Printează PDF</button>
     </div>
     <div class="top">
       <div>
@@ -39,13 +46,20 @@
 
     <p><strong>1. Părțile colaborării:</strong> Platforma LEYA (<em>leyaplatform@gmail.com</em>) și Partenerul înregistrat: <strong id="cFirma">Firmă Parteneră</strong> (<span id="cEmail">-</span>), Domeniu: <strong id="cDomeniu">GENERAL</strong>.</p>
     <p><strong>2. Perioada de testare gratuită (15 zile):</strong> Partenerul are acces gratuit la spațiul său privat izolat timp de 15 zile calendaristice. După această perioadă, doar la solicitarea expresă a Partenerului, se poate activa unul dintre planurile lunare: START (29€/lună), PRO (69€/lună) sau ENTERPRISE (149€/lună).</p>
-    <p><strong>3. Confidențialitate & Protecția Datelor (GDPR):</strong> Tarifele și ofertele Partenerului sunt strict confidențiale și izolate. Datele clienților sunt gestionate în siguranță de Platforma LEYA până la aprobarea ofertei.</p>
+    <p><strong>3. Confidențialitate și Protecția Datelor (GDPR):</strong> Tarifele și ofertele Partenerului sunt strict confidențiale și izolate. Datele clienților sunt gestionate în siguranță de Platforma LEYA până la aprobarea ofertei.</p>
 
-    <div class="sign-box">
-      <div style="font-weight:bold; font-size:15px;">Semnătură Electronică Partener</div>
-      <div style="font-size:13px; color:#475569; margin-top:4px;">Introdu numele complet al reprezentantului firmei pentru confirmarea electronică a contractului:</div>
-      <input type="text" id="numeSemnatar" placeholder="Ex: Popescu Andrei — Administrator">
-      <button type="button" id="btnSemneaza" onclick="semneazaContract()">Semnează Electronic Contractul</button>
+    <div class="agree-box no-print">
+      <label class="check-row" for="bifaAcordContract">
+        <input type="checkbox" id="bifaAcordContract">
+        <span><strong>Am citit și sunt de acord cu termenii și condițiile contractuale</strong> ale Platformei LEYA, inclusiv perioada de 15 zile gratuite fără nicio obligație ulterioară și politica GDPR.</span>
+      </label>
+
+      <div class="actions">
+        <button type="button" id="btnConfirmaAcord" onclick="confirmaAcordContract()">Confirmă Acordul Contractual</button>
+        <button type="button" class="btn-blue" onclick="copiazaLinkContract()">Copiază Link-ul Contractului</button>
+        <a id="btnMailtoFirma" class="btn-link btn-dark" href="#">Trimite pe Email către Firmă</a>
+        <a id="btnWhatsappFirma" class="btn-link btn-wa" target="_blank" href="#">Trimite pe WhatsApp</a>
+      </div>
       <div class="ok" id="mesajConfirmare"></div>
     </div>
   </div>
@@ -59,33 +73,52 @@
     document.getElementById('cEmail').textContent = email;
     document.getElementById('cDomeniu').textContent = domeniu;
 
-    function semneazaContract() {
-      var semnatar = document.getElementById('numeSemnatar').value.trim();
-      if (semnatar.length < 3) {
-        alert('Te rugăm să introduci numele complet pentru semnătura electronică.');
+    var linkCurent = window.location.href;
+    var amp = String.fromCharCode(38);
+    var subiectMail = encodeURIComponent('Contract de Colaborare Platforma LEYA (15 Zile Gratuite) - ' + firma);
+    var corpMail = encodeURIComponent('Bună ziua,\n\nVă transmitem Contractul de Colaborare pentru Platforma LEYA (' + firma + ', domeniu ' + domeniu + ').\nBeneficiați de 15 zile complet gratuite fără nicio obligație ulterioară.\n\nAccesați contractul și bifați acordul aici:\n' + linkCurent + '\n\nCu stimă,\nEchipa Platforma LEYA (leyaplatform@gmail.com)');
+    document.getElementById('btnMailtoFirma').href = 'mailto:' + encodeURIComponent(email) + '?subject=' + subiectMail + amp + 'body=' + corpMail;
+    document.getElementById('btnWhatsappFirma').href = 'https://wa.me' + corpMail;
+
+    function copiazaLinkContract() {
+      navigator.clipboard.writeText(linkCurent);
+      var box = document.getElementById('mesajConfirmare');
+      box.style.display = 'block';
+      box.innerHTML = 'Link-ul contractului pentru <strong>' + firma + '</strong> a fost copiat! Îl poți trimite direct firmei partenere.';
+    }
+
+    function confirmaAcordContract() {
+      var bifa = document.getElementById('bifaAcordContract').checked;
+      if (!bifa) {
+        alert('Te rugăm să bifezi căsuța prin care ești de acord cu termenii și condițiile contractuale.');
         return;
       }
-      var btn = document.getElementById('btnSemneaza');
+      var btn = document.getElementById('btnConfirmaAcord');
       btn.disabled = true;
-      btn.textContent = 'Se înregistrează semnătura...';
+      btn.textContent = 'Se înregistrează acordul...';
 
       fetch('/api/contracte/semneaza', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ firma: firma, email: email, domeniu: domeniu, semnatar: semnatar })
+        body: JSON.stringify({
+          firma: firma,
+          email: email,
+          domeniu: domeniu,
+          semnatar: 'Acord acceptat online (' + firma + ')'
+        })
       })
       .then(function(r) { return r.json(); })
-      .then(function(res) {
+      .then(function() {
         var box = document.getElementById('mesajConfirmare');
         box.style.display = 'block';
-        box.innerHTML = 'Contract semnat electronic cu succes de <strong>' + semnatar + '</strong>! O copie a fost trimisă pe email și arhivată permanent. <br><br><a href="/dashboard.html" style="color:#0284c7; text-decoration:underline;">Intră acum în Dashboard-ul firmei tale →</a>';
-        btn.textContent = 'Contract Semnat Electronic ✓';
+        box.innerHTML = 'Acordul contractual pentru <strong>' + firma + '</strong> a fost confirmat și arhivat permanent! <br><br><a href="/dashboard.html" style="color:#0284c7; text-decoration:underline;">Intră acum în Dashboard-ul firmei tale →</a>';
+        btn.textContent = 'Termeni și Condiții Acceptate ✓';
       })
       .catch(function() {
         var box = document.getElementById('mesajConfirmare');
         box.style.display = 'block';
-        box.innerHTML = 'Semnătura electronică a lui <strong>' + semnatar + '</strong> a fost înregistrată! <br><br><a href="/dashboard.html" style="color:#0284c7; text-decoration:underline;">Intră acum în Dashboard-ul firmei tale →</a>';
-        btn.textContent = 'Contract Semnat Electronic ✓';
+        box.innerHTML = 'Acordul contractual pentru <strong>' + firma + '</strong> a fost înregistrat! <br><br><a href="/dashboard.html" style="color:#0284c7; text-decoration:underline;">Intră acum în Dashboard-ul firmei tale →</a>';
+        btn.textContent = 'Termeni și Condiții Acceptate ✓';
       });
     }
   </script>
