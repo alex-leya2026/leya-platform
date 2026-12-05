@@ -21,7 +21,7 @@
     .btn-dark { background: #334155; }
     .btn-wa { background: #16a34a; }
     button:disabled { background: #94a3b8; cursor: not-allowed; }
-    .ok { display: none; margin-top: 16px; padding: 14px; background: #dcfce7; border: 1px solid #16a34a; color: #166534; border-radius: 8px; font-weight: bold; }
+    .ok { display: none; margin-top: 16px; padding: 14px; background: #dcfce7; border: 1px solid #16a34a; color: #166534; border-radius: 8px; font-weight: bold; line-height: 1.5; }
     @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } .doc { box-shadow: none; border: none; } }
   </style>
 </head>
@@ -70,21 +70,53 @@
     var email = p.get('email') || '';
     var domeniu = p.get('domeniu') || 'GENERAL';
     document.getElementById('cFirma').textContent = firma;
-    document.getElementById('cEmail').textContent = email;
+    document.getElementById('cEmail').textContent = email || 'email necompletat';
     document.getElementById('cDomeniu').textContent = domeniu;
 
     var linkCurent = window.location.href;
-    var amp = String.fromCharCode(38);
-    var subiectMail = encodeURIComponent('Contract de Colaborare Platforma LEYA (15 Zile Gratuite) - ' + firma);
     var corpMail = encodeURIComponent('Bună ziua,\n\nVă transmitem Contractul de Colaborare pentru Platforma LEYA (' + firma + ', domeniu ' + domeniu + ').\nBeneficiați de 15 zile complet gratuite fără nicio obligație ulterioară.\n\nAccesați contractul și bifați acordul aici:\n' + linkCurent + '\n\nCu stimă,\nEchipa Platforma LEYA (leyaplatform@gmail.com)');
-    document.getElementById('btnMailtoFirma').href = 'mailto:' + encodeURIComponent(email) + '?subject=' + subiectMail + amp + 'body=' + corpMail;
     document.getElementById('btnWhatsappFirma').href = 'https://wa.me' + corpMail;
+
+    function trimiteEmailAcum() {
+      var btn = document.getElementById('btnTrimiteServer');
+      var box = document.getElementById('mesajConfirmare');
+      var destinatar = email;
+      if (!destinatar || destinatar.indexOf('@') === -1) {
+        destinatar = prompt('Introdu adresa de email a firmei partenere:', '');
+        if (!destinatar) return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Se trimite emailul...';
+      box.style.display = 'block';
+      box.innerHTML = 'Se trimite contractul către <strong>' + destinatar + '</strong>...';
+
+      fetch('/api/contracte/trimite-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ firma: firma, email: destinatar, domeniu: domeniu, link: linkCurent })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        btn.disabled = false;
+        btn.textContent = 'Trimite pe Email către Firmă';
+        if (res.succes) {
+          box.innerHTML = 'Email trimis cu succes către <strong>' + destinatar + '</strong> (și copie la leyaplatform@gmail.com)!';
+        } else {
+          box.innerHTML = 'Mesaj server email: ' + (res.detaliu || res.mesaj || 'Eroare necunoscută');
+        }
+      })
+      .catch(function(err) {
+        btn.disabled = false;
+        btn.textContent = 'Trimite pe Email către Firmă';
+        box.innerHTML = 'Eroare conexiune: ' + err.message;
+      });
+    }
 
     function copiazaLinkContract() {
       navigator.clipboard.writeText(linkCurent);
       var box = document.getElementById('mesajConfirmare');
       box.style.display = 'block';
-      box.innerHTML = 'Link-ul contractului pentru <strong>' + firma + '</strong> a fost copiat! Îl poți trimite direct firmei partenere.';
+      box.innerHTML = 'Link-ul contractului pentru <strong>' + firma + '</strong> a fost copiat! Îl poți lipi și trimite direct firmei partenere.';
     }
 
     function confirmaAcordContract() {
