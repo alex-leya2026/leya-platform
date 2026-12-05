@@ -1,92 +1,148 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ro">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LEYA — Conectare Platformă</title>
-    <style>
-        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: #0f172a; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #1e293b; }
-        .login-box { background: white; padding: 36px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
-        .logo { width: 46px; height: 46px; background: linear-gradient(135deg, #2563eb, #38bdf8); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 18px; margin: 0 auto 12px auto; }
-        h2 { margin: 0 0 6px 0; text-align: center; color: #0f172a; }
-        p { margin: 0 0 22px 0; text-align: center; color: #64748b; font-size: 13.5px; }
-        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
-        input { width: 100%; padding: 11px 12px; margin-bottom: 15px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
-        button { width: 100%; padding: 13px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
-        button:hover { background: #1d4ed8; }
-        .err { background: #fee2e2; color: #dc2626; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; text-align: center; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEYA — Conectare & Cont Nou Firmă</title>
+  <style>
+    body { margin:0; font-family: 'Segoe UI', system-ui, sans-serif; background:#091124; color:#0f172a; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:16px; }
+    .card { background:#f8fafc; width:100%; max-width:440px; border-radius:18px; padding:32px; box-shadow:0 20px 50px rgba(0,0,0,0.45); }
+    .logo { width:48px; height:48px; background:#0284c7; color:#fff; font-weight:800; border-radius:12px; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:18px; }
+    h1 { text-align:center; margin:0 0 4px; font-size:24px; color:#0f172a; }
+    .sub { text-align:center; color:#64748b; font-size:14px; margin-bottom:22px; }
+    label { display:block; font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; }
+    input, select { width:100%; box-sizing:border-box; padding:11px 13px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; margin-bottom:14px; background:#fff; color:#0f172a; }
+    .btn { width:100%; padding:13px; background:#0284c7; color:#fff; border:none; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; }
+    .btn:hover { background:#0369a1; }
+    .btn-green { background:#059669; }
+    .btn-green:hover { background:#047857; }
+    .switch-link { display:block; text-align:center; margin-top:16px; color:#0284c7; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; }
+    .msg { padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:14px; display:none; text-align:center; font-weight:600; }
+    .msg.err { background:#fee2e2; color:#b91c1c; display:block; }
+    .msg.ok { background:#dcfce7; color:#15803d; display:block; }
+  </style>
 </head>
 <body>
-    <div class="login-box">
-        <a href="/" style="text-decoration:none; color:inherit; display:block; cursor:pointer;" title="Înapoi la pagina principală">
-      <div class="logo">LY</div>
-      <h2>Platforma LEYA</h2>
-    </a>
-        <p>Autentificare Firme Partenere</p>
-        <div id="err-box" class="err"></div>
-        <form onsubmit="conectare(event)">
-        <label>User / E-mail</label>
-        <input type="text" id="u-email" placeholder="ex: firma@domeniu.ro" required>
+  <div class="card">
+    <div class="logo">LY</div>
+    <h1>Platforma LEYA</h1>
+    <div class="sub" id="titluSub">Autentificare Firme Partenere</div>
+    <div id="mesajBox" class="msg"></div>
 
-        <label>Parolă</label>
-        <div style="position:relative; width:100%;">
-          <input type="password" id="u-parola" placeholder="••••••••" required style="padding-right:75px; width:100%; box-sizing:border-box;">
-          <span id="btn-ochi" onclick="comutaParola()" style="position:absolute; right:10px; top:38%; transform:translateY(-50%); cursor:pointer; font-size:12px; font-weight:700; color:#2563eb; background:#eff6ff; padding:3px 7px; border-radius:5px; user-select:none;"> Arată</span>
-        </div>
+    <form id="formLogin" autocomplete="off">
+      <label>User / E-mail</label>
+      <input type="text" id="loginUser" name="x_user_no_save" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="Introdu emailul sau userul firmei" required>
+      <label>Parolă</label>
+      <input type="text" id="loginPass" name="x_pass_no_save" style="-webkit-text-security:disc;" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="Introdu parola" required>
+      <button type="submit" class="btn">Intră în platformă</button>
+      <a class="switch-link" onclick="arataCreareCont()">Nu ai cont? Creează User și Parolă (15 zile gratuite) →</a>
+    </form>
 
-        <button type="submit">Intră în platformă</button>
-      </form><div style='margin-top:14px; text-align:center;'><a href='/#inregistrareFirma' style='color:#2563eb; font-weight:bold; text-decoration:none;'>Nu ai cont? Creează User și Parolă (15 zile gratuite) →</a></div>
-        
-    </div>
+    <form id="formRegister" style="display:none;" autocomplete="off">
+      <label>Nume Firmă</label>
+      <input type="text" id="regNume" placeholder="Ex: Clean Expert SRL" required>
+      <label>Domeniu Activitate</label>
+      <select id="regDomeniu">
+        <option value="CURATENIE">Curățenie & Mentenanță</option>
+        <option value="CONSTRUCTII">Construcții & Renovări</option>
+        <option value="INSTALATII">Instalații Electrice & Sanitare</option>
+        <option value="TERMOPANE">Tâmplărie PVC & Aluminiu</option>
+        <option value="ACOPERISURI">Acoperișuri & Garduri</option>
+      </select>
+      <label>E-mail Firmă (pentru contract și conectare)</label>
+      <input type="email" id="regEmail" autocomplete="off" placeholder="email@firma-ta.ro" required>
+      <label>Alege o Parolă</label>
+      <input type="text" id="regParola" style="-webkit-text-security:disc;" autocomplete="off" placeholder="Minim 6 caractere" required>
+      <label style="font-weight:400; font-size:12px; display:flex; gap:8px; align-items:flex-start;">
+        <input type="checkbox" id="regAcord" style="width:auto; margin-top:2px;" required>
+        <span>Sunt de acord cu clauzele contractului LEYA (15 zile gratuite, fără retragere automată).</span>
+      </label>
+      <button type="submit" class="btn btn-green">Activează Contul (15 Zile Gratuite)</button>
+      <a class="switch-link" onclick="arataLogin()">← Ai deja cont? Înapoi la Autentificare</a>
+    </form>
+  </div>
 
-    <script>
-        localStorage.clear();
-        async function conectare(e) {
-            e.preventDefault();
-            const err = document.getElementById('err-box');
-            err.style.display = 'none';
+  <script>
+    function arataCreareCont() {
+      document.getElementById('formLogin').style.display = 'none';
+      document.getElementById('formRegister').style.display = 'block';
+      document.getElementById('titluSub').textContent = 'Creează Cont Nou — 15 Zile Gratuite';
+      document.getElementById('mesajBox').className = 'msg';
+    }
+    function arataLogin() {
+      document.getElementById('formRegister').style.display = 'none';
+      document.getElementById('formLogin').style.display = 'block';
+      document.getElementById('titluSub').textContent = 'Autentificare Firme Partenere';
+      document.getElementById('mesajBox').className = 'msg';
+    }
+    if (window.location.hash === '#cont-nou') arataCreareCont();
 
-            const email = document.getElementById('u-email').value;
-            const parola = document.getElementById('u-parola').value;
-
-            const r = await fetch('/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, parola })
-            });
-            const rez = await r.json();
-
-            if (rez.succes) {
-                localStorage.setItem('leya_rol', rez.rol);
-                localStorage.setItem('leya_nume', rez.nume);
-                localStorage.setItem('leya_email', rez.email);
-                localStorage.setItem('leya_domeniu', rez.domeniu);
-
-               if (rez.rol === 'ADMIN') {
-          window.location.href = 'dashboard.html';
-        } else if (rez.rol === 'FIRMA') {
-          window.location.href = 'portal-firma.html';
+    document.getElementById('formLogin').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const box = document.getElementById('mesajBox');
+      box.className = 'msg';
+      const email = document.getElementById('loginUser').value.trim();
+      const parola = document.getElementById('loginPass').value.trim();
+      try {
+        const r = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, parola })
+        });
+        const rez = await r.json();
+        if (rez.succes) {
+          localStorage.setItem('leya_token', rez.token || 'ok');
+          localStorage.setItem('leya_rol', rez.rol || 'FIRMA');
+          localStorage.setItem('leya_nume', rez.nume || '');
+          localStorage.setItem('leya_email', rez.email || email);
+          localStorage.setItem('leya_domeniu', rez.domeniu || 'CURATENIE');
+          if (rez.rol === 'CLIENT') window.location.href = '/client-panel.html';
+          else window.location.href = '/dashboard.html';
         } else {
-          window.location.href = 'client-panel.html';
+          box.textContent = rez.mesaj || 'User sau parolă greșită!';
+          box.className = 'msg err';
         }
-      } else {
-        err.innerText = rez.mesaj;
-        err.style.display = 'block';
+      } catch (err) {
+        box.textContent = 'Eroare de conexiune cu serverul.';
+        box.className = 'msg err';
       }
-    }
-    function comutaParola() {
-      const camp = document.getElementById('u-parola');
-      const btn = document.getElementById('btn-ochi');
-      if (camp.type === 'password') {
-        camp.type = 'text';
-        btn.innerText = ' Ascunde';
-      } else {
-        camp.type = 'password';
-        btn.innerText = ' Arată';
+    });
+
+    document.getElementById('formRegister').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const box = document.getElementById('mesajBox');
+      const payload = {
+        nume: document.getElementById('regNume').value.trim(),
+        domeniu: document.getElementById('regDomeniu').value,
+        email: document.getElementById('regEmail').value.trim(),
+        parola: document.getElementById('regParola').value.trim()
+      };
+      try {
+        const r = await fetch('/api/api-inregistrare-firma', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const rez = await r.json();
+        if (rez.succes) {
+          localStorage.setItem('leya_token', rez.token || 'ok');
+          localStorage.setItem('leya_rol', 'FIRMA');
+          localStorage.setItem('leya_nume', rez.nume);
+          localStorage.setItem('leya_email', rez.email);
+          localStorage.setItem('leya_domeniu', rez.domeniu);
+          box.textContent = 'Cont activat! Contractul a fost trimis din leyaplatform@gmail.com. Te redirecționăm...';
+          box.className = 'msg ok';
+          setTimeout(() => { window.location.href = '/dashboard.html'; }, 1000);
+        } else {
+          box.textContent = rez.mesaj || 'Eroare la crearea contului.';
+          box.className = 'msg err';
+        }
+      } catch (err) {
+        box.textContent = 'Eroare de conexiune.';
+        box.className = 'msg err';
       }
-    }
+    });
   </script>
 </body>
 </html>
+
