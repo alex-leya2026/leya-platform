@@ -119,6 +119,38 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
   app.post('/api/auth/login', loginHandler);
   app.post('/api/login', loginHandler);
 
+    app.post('/api/api-inregistrare-firma', function(req, res) {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const parola = String(req.body.parola || '').trim();
+    if (!email || !parola) {
+      return res.json({ succes: false, mesaj: 'Completează emailul și parola.' });
+    }
+    const firma = salveazaFirmaIzolata(req.body);
+    try {
+      const logNotif = path.join(__dirname, '..', 'notificari-email-leya.json');
+      let listaN = [];
+      if (fs.existsSync(logNotif)) listaN = JSON.parse(fs.readFileSync(logNotif, 'utf8'));
+      listaN.push({
+        deLa: 'leyaplatform@gmail.com',
+        catreFirma: firma.email,
+        copieAdmin: 'leyaplatform@gmail.com',
+        subiect: 'Contract LEYA & Activare 15 Zile Gratuite — ' + firma.nume,
+        data: new Date().toISOString()
+      });
+      fs.writeFileSync(logNotif, JSON.stringify(listaN, null, 2), 'utf8');
+    } catch (e) {}
+
+    return res.json({
+      succes: true,
+      token: 'leya_' + crypto.randomBytes(16).toString('hex'),
+      rol: 'FIRMA',
+      nume: firma.nume,
+      email: firma.email,
+      domeniu: firma.domeniu,
+      zileRamase: 15
+    });
+  });
+
   app.get('/api/firma/date-proprii', function(req, res) {
     const email = String(req.query.email || '').trim().toLowerCase();
     const slug = email.replace(/[^a-z0-9]/g, '_');
@@ -131,3 +163,4 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
 }
 
 module.exports = { ataseazaLeyaApi: ataseazaLeyaApi, salveazaFirmaIzolata: salveazaFirmaIzolata };
+
