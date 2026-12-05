@@ -647,7 +647,71 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
+<style>
+  aside, .sidebar, nav { max-width: 240px !important; width: 240px !important; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const rol = localStorage.getItem('leya_rol');
+  const nume = localStorage.getItem('leya_nume');
+  const domeniu = localStorage.getItem('leya_domeniu');
+
+  if (rol === 'FIRMA' && nume) {
+    // 1. Personalizam numele firmei si domeniul
+    document.body.innerHTML = document.body.innerHTML
+      .replace(/Bun venit,\s*Administrator!/gi, 'Bun venit, ' + nume + '!')
+      .replace(/DOMENIU:\s*GENERAL/gi, 'DOMENIU: ' + (domeniu || 'CURĂȚENIE'))
+      .replace(/>Administrator</g, '>' + nume + '<');
+
+    // 2. Ascundem butoanele de Admin din meniu si antet
+    const deAscuns = [
+      'Clienți (+ User/Parolă)',
+      'Calculator Tehnic',
+      'Firme Multiple',
+      '+ Firmă Nouă',
+      '+ Creează User & Parolă Client'
+    ];
+    document.querySelectorAll('a, button, li, div, span').forEach(function(el) {
+      const txt = (el.textContent || '').trim();
+      if (deAscuns.some(t => txt === t)) {
+        el.style.display = 'none';
+      }
+    });
+
+    // 3. Ascundem toata zona de jos (Formular oferta, cardurile 1-6, Andrei Popescu, Ce este platforma LEYA)
+    document.querySelectorAll('div, section').forEach(function(box) {
+      const txt = box.textContent || '';
+      if (box.tagName !== 'BODY' && box.tagName !== 'MAIN') {
+        if ((txt.includes('1. Cereri de ofertă') && txt.includes('6. Izolare 100%')) ||
+            (txt.includes('Formular ofertă') && txt.includes('Selectează clientul:')) ||
+            (txt.includes('Ce este platforma LEYA?')) ||
+            (txt.includes('Andrei Popescu') && box.offsetHeight < 300)) {
+          box.style.display = 'none';
+        }
+      }
+    });
+
+    // 4. Resetam cifrele demo (1, 2) la 0 pentru firma noua
+    document.querySelectorAll('h1, h2, h3, div, span').forEach(function(el) {
+      if (el.children.length === 0) {
+        const t = el.textContent.trim();
+        if (t === '1' || t === '2') el.textContent = '0';
+      }
+    });
+
+    // 5. Email oficial in bara de sus
+    const header = document.querySelector('header, .top-bar, .header');
+    if (header && !header.textContent.includes('leyaplatform@gmail.com')) {
+      const badge = document.createElement('span');
+      badge.style.cssText = 'font-size:12px; color:#0284c7; font-weight:700; margin-left:12px;';
+      badge.innerHTML = 'Suport & Contracte: <a href="mailto:leyaplatform@gmail.com" style="color:#0284c7;">leyaplatform@gmail.com</a>';
+      header.appendChild(badge);
+    }
+  }
+});
+</script>
 </body>
 </html>
+
 
 
