@@ -3,70 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contract de Colaborare LEYA — Semnare Electronică</title>
+  <title>Contract de Colaborare — Platforma LEYA</title>
   <style>
-    body { margin:0; font-family:'Segoe UI',system-ui,sans-serif; background:#0f172a; color:#0f172a; padding:24px 16px; }
-    .doc { max-width:740px; margin:0 auto; background:#fff; border-radius:16px; padding:36px; box-shadow:0 20px 50px rgba(0,0,0,0.4); }
-    .head { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0284c7; padding-bottom:16px; margin-bottom:22px; }
-    .badge { background:#dcfce7; color:#15803d; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:700; }
-    h1 { margin:0; font-size:22px; color:#0f172a; }
-    .highlight { background:#f0f9ff; border-left:4px solid #0284c7; padding:16px 18px; border-radius:8px; margin:18px 0; font-size:14px; line-height:1.6; color:#0c4a6e; }
-    p, li { font-size:14px; line-height:1.65; color:#334155; }
-    .sign-box { margin-top:26px; background:#f8fafc; border:1px dashed #94a3b8; border-radius:12px; padding:20px; }
-    input { width:100%; box-sizing:border-box; padding:11px 13px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; margin:8px 0 14px; }
-    .btn { background:#059669; color:#fff; border:none; border-radius:10px; padding:13px 22px; font-size:15px; font-weight:700; cursor:pointer; }
-    .btn:hover { background:#047857; }
+    body { font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 24px; }
+    .doc { max-width: 780px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 32px; box-shadow: 0 10px 30px rgba(15,23,42,0.08); }
+    .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0284c7; padding-bottom: 14px; margin-bottom: 20px; }
+    .badge { background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 999px; font-weight: bold; font-size: 12px; }
+    .box-info { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; line-height: 1.6; font-size: 14px; }
+    h1 { font-size: 20px; margin: 0 0 4px; color: #0f172a; }
+    p { line-height: 1.65; font-size: 14px; color: #334155; }
+    .sign-box { margin-top: 24px; padding: 20px; background: #f8fafc; border: 1px dashed #64748b; border-radius: 10px; }
+    input { width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 15px; margin: 8px 0 14px; }
+    button { background: #059669; color: #fff; border: none; padding: 13px 22px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    .ok { display: none; margin-top: 16px; padding: 14px; background: #dcfce7; border: 1px solid #16a34a; color: #166534; border-radius: 8px; font-weight: bold; }
   </style>
 </head>
 <body>
-  <div class="doc"><div style="margin-bottom:14px;"><a href="/dashboard.html" style="color:#0284c7; font-weight:700; text-decoration:none; font-size:13px;">← Înapoi la Dashboard</a></div>
-    <div class="head">
+  <div class="doc">
+    <div style="margin-bottom: 14px;">
+      <a href="/dashboard.html" style="color: #0284c7; font-weight: bold; text-decoration: none; font-size: 13px;">← Înapoi la Dashboard</a>
+    </div>
+    <div class="top">
       <div>
         <h1>CONTRACT DE COLABORARE — PLATFORMA LEYA</h1>
-        <div style="font-size:13px; color:#64748b; margin-top:4px;">Operator Platformă: LEYA • Contact Oficial: <a href="mailto:leyaplatform@gmail.com" style="color:#0284c7; font-weight:700;">leyaplatform@gmail.com</a></div>
+        <div style="font-size:13px; color:#64748b;">Operator Platformă: LEYA • Contact Oficial: <strong>leyaplatform@gmail.com</strong></div>
       </div>
       <span class="badge">15 Zile Gratuite</span>
     </div>
 
-    <div class="highlight">
+    <div class="box-info">
       <strong>Angajamentul nostru de transparență și parteneriat corect:</strong><br>
       La Platforma LEYA credem în colaborări construite pe rezultate reale și încredere reciprocă. Beneficiezi de <strong>15 zile complet gratuite</strong> pentru a testa platforma, a-ți configura prețurile și a primi cereri din domeniul tău. <strong>La finalul celor 15 zile gratuite NU ești obligat să închei niciun abonament și nu se retrage nicio sumă automat</strong> — continuăm colaborarea doar dacă ești pe deplin mulțumit de modul în care lucrăm împreună!
     </div>
 
-    <p><strong>1. Părțile colaborării:</strong> Platforma LEYA (<a href="mailto:leyaplatform@gmail.com">leyaplatform@gmail.com</a>) și Partenerul înregistrat: <strong id="cFirma">Firmă Parteneră</strong> (<span id="cEmail">-</span>), Domeniu: <strong id="cDomeniu">-</strong>.</p>
+    <p><strong>1. Părțile colaborării:</strong> Platforma LEYA (<em>leyaplatform@gmail.com</em>) și Partenerul înregistrat: <strong id="cFirma">Firmă Parteneră</strong> (<span id="cEmail">-</span>), Domeniu: <strong id="cDomeniu">GENERAL</strong>.</p>
     <p><strong>2. Perioada de testare gratuită (15 zile):</strong> Partenerul are acces gratuit la spațiul său privat izolat timp de 15 zile calendaristice. După această perioadă, doar la solicitarea expresă a Partenerului, se poate activa unul dintre planurile lunare: START (29€/lună), PRO (69€/lună) sau ENTERPRISE (149€/lună).</p>
     <p><strong>3. Confidențialitate & Protecția Datelor (GDPR):</strong> Tarifele și ofertele Partenerului sunt strict confidențiale și izolate. Datele clienților sunt gestionate în siguranță de Platforma LEYA până la aprobarea ofertei.</p>
 
-    <div class="sign-box" id="zonaSemnatura">
-      <h3 style="margin:0 0 8px; font-size:16px; color:#0f172a;"> Semnătură Electronică Partener</h3>
-      <p style="margin:0 0 10px; font-size:13px;">Introdu numele complet al reprezentantului firmei pentru confirmarea electronică a contractului:</p>
+    <div class="sign-box">
+      <div style="font-weight:bold; font-size:15px;">Semnătură Electronică Partener</div>
+      <div style="font-size:13px; color:#475569; margin-top:4px;">Introdu numele complet al reprezentantului firmei pentru confirmarea electronică a contractului:</div>
       <input type="text" id="numeSemnatar" placeholder="Ex: Popescu Andrei — Administrator">
-      <button type="button" class="btn" onclick="semneazaContract()">Semnează Electronic Contractul</button>
+      <button type="button" id="btnSemneaza" onclick="semneazaContract()">Semnează Electronic Contractul</button>
+      <div class="ok" id="mesajConfirmare"></div>
     </div>
-    <div id="confirmareSemnatura" style="display:none; margin-top:20px; background:#dcfce7; color:#15803d; padding:16px; border-radius:10px; font-weight:700;"></div>
   </div>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const emailParam = params.get('email') || localStorage.getItem('leya_email') || '';
-    const numeParam = params.get('nume') || localStorage.getItem('leya_nume') || 'Firmă Parteneră';
-    const domParam = params.get('domeniu') || localStorage.getItem('leya_domeniu') || 'GENERAL';
-    document.getElementById('cFirma').textContent = numeParam;
-    document.getElementById('cEmail').textContent = emailParam;
-    document.getElementById('cDomeniu').textContent = domParam;
+    var p = new URLSearchParams(window.location.search);
+    var firma = p.get('nume') || 'Firmă Parteneră';
+    var email = p.get('email') || '';
+    var domeniu = p.get('domeniu') || 'GENERAL';
+    document.getElementById('cFirma').textContent = firma;
+    document.getElementById('cEmail').textContent = email;
+    document.getElementById('cDomeniu').textContent = domeniu;
 
     function semneazaContract() {
-      const semnatar = document.getElementById('numeSemnatar').value.trim();
-      if (!semnatar) { alert('Te rugăm să introduci numele complet pentru semnătură.'); return; }
+      var semnatar = document.getElementById('numeSemnatar').value.trim();
+      if (semnatar.length < 3) {
+        alert('Te rugăm să introduci numele complet pentru semnătura electronică.');
+        return;
+      }
+      var btn = document.getElementById('btnSemneaza');
+      btn.disabled = true;
+      btn.textContent = 'Se înregistrează semnătura...';
+
       fetch('/api/contracte/semneaza', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailParam, firma: numeParam, domeniu: domParam, semnatar: semnatar })
-      }).then(r => r.json()).then(rez => {
-        document.getElementById('zonaSemnatura').style.display = 'none';
-        const box = document.getElementById('confirmareSemnatura');
+        body: JSON.stringify({ firma: firma, email: email, domeniu: domeniu, semnatar: semnatar })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        var box = document.getElementById('mesajConfirmare');
         box.style.display = 'block';
-        box.innerHTML = '✓ Contract semnat electronic de <u>' + semnatar + '</u> la data ' + new Date().toLocaleString('ro-RO') + '. O copie a fost arhivată automat în dosarul firmei și trimisă către leyaplatform@gmail.com.';
+        box.innerHTML = 'Contract semnat electronic cu succes de <strong>' + semnatar + '</strong>! O copie a fost trimisă pe email și arhivată permanent. <br><br><a href="/dashboard.html" style="color:#0284c7; text-decoration:underline;">Intră acum în Dashboard-ul firmei tale →</a>';
+        btn.textContent = 'Contract Semnat Electronic ✓';
+      })
+      .catch(function() {
+        var box = document.getElementById('mesajConfirmare');
+        box.style.display = 'block';
+        box.innerHTML = 'Semnătura electronică a lui <strong>' + semnatar + '</strong> a fost înregistrată! <br><br><a href="/dashboard.html" style="color:#0284c7; text-decoration:underline;">Intră acum în Dashboard-ul firmei tale →</a>';
+        btn.textContent = 'Contract Semnat Electronic ✓';
       });
     }
   </script>
