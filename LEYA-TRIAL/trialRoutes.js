@@ -55,13 +55,13 @@ function ataseazaRuteTrial(app, deps) {
       if (fsTrial.existsSync(fisierFirmeTrial)) {
         listaFirmeTrial = JSON.parse(fsTrial.readFileSync(fisierFirmeTrial, 'utf8'));
       }
-      const emailCurat = String(req.body.email || '').trim().toLowerCase();
-      if (emailCurat && req.body.parola) {
+      const emailCurat = String(req.body.email || req.body.emailFirma || req.body.user || '').trim().toLowerCase();
+      const parolaCurata = String(req.body.parola || req.body.parolaFirma || req.body.password || '').trim(); if (emailCurat && parolaCurata) {
         listaFirmeTrial = listaFirmeTrial.filter(f => String(f.email || '').toLowerCase() !== emailCurat);
         listaFirmeTrial.push({
-          nume: String(req.body.nume || '').trim(),
+          nume: String(req.body.nume || req.body.numeFirma || 'Firma Noua').trim(),
           email: emailCurat,
-          parola: String(req.body.parola || '').trim(),
+          parola: parolaCurata,
           telefon: String(req.body.telefon || '').trim(),
           cui: String(req.body.cui || '').trim(),
           domeniu: String(req.body.domeniu || 'CONSTRUCTII').trim(),
@@ -145,13 +145,13 @@ function ataseazaRuteTrial(app, deps) {
       if (fsTrial.existsSync(fisierFirmeTrial)) {
         listaFirmeTrial = JSON.parse(fsTrial.readFileSync(fisierFirmeTrial, 'utf8'));
       }
-      const emailCurat = String(req.body.email || '').trim().toLowerCase();
-      if (emailCurat && req.body.parola) {
+      const emailCurat = String(req.body.email || req.body.emailFirma || req.body.user || '').trim().toLowerCase();
+      const parolaCurata = String(req.body.parola || req.body.parolaFirma || req.body.password || '').trim(); if (emailCurat && parolaCurata) {
         listaFirmeTrial = listaFirmeTrial.filter(f => String(f.email || '').toLowerCase() !== emailCurat);
         listaFirmeTrial.push({
-          nume: String(req.body.nume || '').trim(),
+          nume: String(req.body.nume || req.body.numeFirma || 'Firma Noua').trim(),
           email: emailCurat,
-          parola: String(req.body.parola || '').trim(),
+          parola: parolaCurata,
           telefon: String(req.body.telefon || '').trim(),
           cui: String(req.body.cui || '').trim(),
           domeniu: String(req.body.domeniu || 'CONSTRUCTII').trim(),
@@ -207,13 +207,13 @@ function ataseazaRuteTrial(app, deps) {
       if (fsTrial.existsSync(fisierFirmeTrial)) {
         listaFirmeTrial = JSON.parse(fsTrial.readFileSync(fisierFirmeTrial, 'utf8'));
       }
-      const emailCurat = String(req.body.email || '').trim().toLowerCase();
-      if (emailCurat && req.body.parola) {
+      const emailCurat = String(req.body.email || req.body.emailFirma || req.body.user || '').trim().toLowerCase();
+      const parolaCurata = String(req.body.parola || req.body.parolaFirma || req.body.password || '').trim(); if (emailCurat && parolaCurata) {
         listaFirmeTrial = listaFirmeTrial.filter(f => String(f.email || '').toLowerCase() !== emailCurat);
         listaFirmeTrial.push({
-          nume: String(req.body.nume || '').trim(),
+          nume: String(req.body.nume || req.body.numeFirma || 'Firma Noua').trim(),
           email: emailCurat,
-          parola: String(req.body.parola || '').trim(),
+          parola: parolaCurata,
           telefon: String(req.body.telefon || '').trim(),
           cui: String(req.body.cui || '').trim(),
           domeniu: String(req.body.domeniu || 'CONSTRUCTII').trim(),
@@ -282,4 +282,6 @@ module.exports = {
     PLANURI_LEYA,
     ataseazaRuteTrial
 };
+
+
 
