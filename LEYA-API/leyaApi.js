@@ -1,7 +1,33 @@
-﻿const fs = require('fs');
+const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+let nodemailer = null;
+try { nodemailer = require('nodemailer'); } catch (e) {}
+
+async function trimiteEmailLeya(destinatar, subiect, htmlContinut) {
+  const userGmail = process.env.LEYA_GMAIL_USER || 'leyaplatform@gmail.com';
+  const passGmail = process.env.LEYA_GMAIL_PASS || '';
+  arhiveazaPermanent('emailuri_trimise', { deLa: userGmail, catre: destinatar, subiect: subiect, status: passGmail ? 'TRIMIS_GMAIL' : 'IN_ASTEPTARE_PAROLA_APP' });
+  if (!nodemailer || !passGmail) return false;
+  try {
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com', port: 465, secure: true,
+      auth: { user: userGmail, pass: passGmail }
+    });
+    await transporter.sendMail({
+      from: '"Platforma LEYA" <' + userGmail + '>',
+      to: destinatar,
+      cc: userGmail,
+      subject: subiect,
+      html: htmlContinut
+    });
+    return true;
+  } catch (err) {
+    console.error('Eroare trimitere email LEYA:', err.message);
+    return false;
+  }
+}
 const BASE_STORAGE = fs.existsSync('/data') ? '/data' : path.join(__dirname, '..');
 const DIR_ARHIVA = path.join(BASE_STORAGE, 'LEYA-ARHIVA-DOSARE');
 if (!fs.existsSync(DIR_ARHIVA)) {
@@ -141,6 +167,17 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
       return res.json({ succes: false, mesaj: 'Completează emailul și parola.' });
     }
     const firma = salveazaFirmaIzolata(req.body);
+    const linkContract = 'https://leyaplatform.com' + encodeURIComponent(firma.email) + '&nume=' + encodeURIComponent(firma.nume) + '&domeniu=' + encodeURIComponent(firma.domeniu);
+    const htmlContract = `
+      <div style="font-family:Arial,sans-serif; max-width:600px; margin:0 auto; padding:24px; border:1px solid #e2e8f0; border-radius:12px;">
+        <h2 style="color:#0284c7; margin-top:0;">Bun venit în Platforma LEYA, ${firma.nume}!</h2>
+        <p style="color:#334155; line-height:1.6;">Contul tău izolat pe domeniul <strong>${firma.domeniu}</strong> a fost activat cu <strong>15 zile complet gratuite</strong>.</p>
+        <p style="color:#334155; line-height:1.6;"><strong>Fără nicio obligație după cele 15 zile:</strong> Nu se retrage nicio sumă automat și nu ești obligat să activezi un abonament — colaborăm mai departe doar dacă ești pe deplin mulțumit de platforma LEYA.</p>
+        <p style="color:#334155; line-height:1.6;">Te rugăm să verifici și să semnezi electronic Contractul de Colaborare accesând butonul de mai jos:</p>
+        <p style="margin:24px 0;"><a href="${linkContract}" style="background:#059669; color:#fff; padding:13px 22px; text-decoration:none; border-radius:8px; font-weight:bold;"> Verifică și Semnează Contractul</a></p>
+        <p style="font-size:12px; color:#64748b;">Echipa Platforma LEYA • Contact: leyaplatform@gmail.com</p>
+      </div>`;
+    trimiteEmailLeya(firma.email, 'Contract de Colaborare LEYA (15 Zile Gratuite) — ' + firma.nume, htmlContract);
     try {
       const logNotif = path.join(__dirname, '..', 'notificari-email-leya.json');
       let listaN = [];
@@ -167,6 +204,25 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
   });
 
     // Salvare tarife proprii ale firmei (vizibile apoi si in panoul Administratorului)
+    app.post('/api/contracte/semneaza', function(req, res) {
+    const inreg = {
+      firma: req.body.firma || '',
+      email: req.body.email || '',
+      domeniu: req.body.domeniu || '',
+      semnatar: req.body.semnatar || '',
+      notificareEmail: 'leyaplatform@gmail.com',
+      status: 'SEMNAT_ELECTRONIC'
+    };
+    arhiveazaPermanent('contracte_semnate', inreg);
+    trimiteEmailLeya(inreg.email, 'Contract Semnat Electronic - Platforma LEYA (' + inreg.firma + ')', '<p>Bună ziua,</p><p>Confirmăm semnarea electronică a Contractului de Colaborare LEYA de către <strong>' + inreg.semnatar + '</strong> pentru firma <strong>' + inreg.firma + '</strong> (Domeniu: ' + inreg.domeniu + ').</p><p>Perioada de 15 zile gratuite este activă fără nicio obligație ulterioară.</p><p>Echipa LEYA • leyaplatform@gmail.com</p>');
+    const gasit = cautaFirmaDupaEmail(inreg.email);
+    if (gasit) {
+      gasit.firma.contractSemnat = inreg;
+      fs.writeFileSync(gasit.cale, JSON.stringify(gasit.firma, null, 2), 'utf8');
+    }
+    return res.json({ succes: true });
+  });
+
   app.post('/api/firma/salveaza-tarife', function(req, res) {
     const email = String(req.body.email || '').trim().toLowerCase();
     const tarife = req.body.tarife || [];
@@ -234,6 +290,8 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
 }
 
 module.exports = { ataseazaLeyaApi: ataseazaLeyaApi, salveazaFirmaIzolata: salveazaFirmaIzolata };
+
+
 
 
 
