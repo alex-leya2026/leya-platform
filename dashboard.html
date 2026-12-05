@@ -885,6 +885,16 @@ document.addEventListener('DOMContentLoaded', function() {
   aside, .sidebar, nav { max-width: 240px !important; width: 240px !important; flex-shrink: 0 !important; }
 </style>
 <script>
+function aprobaOfertaFirma(ofertaId) {
+  const emailFirma = localStorage.getItem('leya_email');
+  fetch('/api/oferte/aproba-firma', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ emailFirma, ofertaId })
+  }).then(r => r.json()).then(rez => {
+    if (rez.succes) { alert('Oferta a fost aprobată și trimisă către Administrator pentru expediere la client!'); location.reload(); }
+  });
+}
 window.addEventListener('load', function() {
   const rol = localStorage.getItem('leya_rol');
   const nume = localStorage.getItem('leya_nume') || 'Firmă Parteneră';
@@ -949,6 +959,7 @@ window.addEventListener('load', function() {
 </script>
 </body>
 </html>
+
 
 
 
