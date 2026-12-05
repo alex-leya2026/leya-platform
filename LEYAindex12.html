@@ -180,7 +180,10 @@
         <div class="card-icon">3</div>
         <h3>Panou Management & Devize</h3>
         <p>Gestionează cererile primite și calculează automat prețul pe metru pătrat cu tarifele tale.</p>
-        <a href="/login.html" class="card-link">Conectare Panou Firmă / Admin →</a>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+    <a href="/login.html" class="card-link">Conectare Panou Firmă / Admin →</a>
+    <a href="#inregistrareFirma" onclick="const el=document.getElementById('leyaTrialEmail')||document.querySelector('input[type=email]'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'}); el.focus();}" class="card-link" style="background:#38bdf8; color:#0f172a; padding:6px 12px; border-radius:8px; font-weight:bold; text-decoration:none;">Cont Nou (15 Zile Gratuite) →</a>
+</div>
       </div>
     </div>
   </section>
@@ -511,4 +514,5 @@
             <select id="abPlan" style="padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff;">
                 <option value="START">1. START — 29 €/lună (1 domeniu, max 15 oferte/clienți)</option>
                 <option value="STANDARD">2. STANDARD — 59 €/lună (3 domenii, nelimitat)</option>
+
 
