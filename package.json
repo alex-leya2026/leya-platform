@@ -1,12 +1,14 @@
-﻿{
+{
   "name": "leya-platform",
   "version": "1.0.0",
+  "description": "Platforma LEYA - Conectam Clientii cu Firmele Verificate",
   "main": "cdserver12.js",
   "scripts": {
     "start": "node cdserver12.js"
   },
   "dependencies": {
-    "nodemailer": "^6.9.16",
-    "express": "^5.3.0"
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "nodemailer": "^6.9.16"
   }
 }
