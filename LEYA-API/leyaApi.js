@@ -1,0 +1,133 @@
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const DIR_FIRME = path.join(__dirname, '..', 'LEYA-FIRME-IZOLATE');
+const FISIER_INDEX_FIRME = path.join(__dirname, '..', 'firme-leya.json');
+
+if (!fs.existsSync(DIR_FIRME)) {
+  fs.mkdirSync(DIR_FIRME, { recursive: true });
+}
+
+function citesteFirme() {
+  try {
+    if (fs.existsSync(FISIER_INDEX_FIRME)) {
+      return JSON.parse(fs.readFileSync(FISIER_INDEX_FIRME, 'utf8'));
+    }
+  } catch (e) {}
+  return [];
+}
+
+function salveazaFirmaIzolata(dateFirma) {
+  const email = String(dateFirma.email || dateFirma.firmaEmail || '').trim().toLowerCase();
+  const parola = String(dateFirma.parola || dateFirma.parolaFirma || '').trim();
+  const nume = String(dateFirma.nume || dateFirma.numeFirma || 'Firma Partenera').trim();
+  const domeniu = String(dateFirma.domeniu || 'CURATENIE').trim().toUpperCase();
+  const cui = String(dateFirma.cui || '').trim();
+  const telefon = String(dateFirma.telefon || '').trim();
+  const slug = email.replace(/[^a-z0-9]/g, '_');
+
+  const fisierPropriu = path.join(DIR_FIRME, 'firma_' + slug + '.json');
+  const profilIzolat = {
+    id: 'LEYA-' + Date.now().toString().slice(-6),
+    nume: nume,
+    email: email,
+    parola: parola,
+    domeniu: domeniu,
+    cui: cui,
+    telefon: telefon,
+    rol: 'FIRMA',
+    plan: 'START (29 EUR/luna - 15 zile gratuite)',
+    dataInregistrare: new Date().toISOString(),
+    dataExpirare: new Date(Date.now() + 15 * 86400000).toISOString(),
+    cereri: [],
+    oferte: [],
+    tarife: []
+  };
+
+  fs.writeFileSync(fisierPropriu, JSON.stringify(profilIzolat, null, 2), 'utf8');
+
+  const lista = citesteFirme().filter(function(x) {
+    return String(x.email || '').toLowerCase() !== email;
+  });
+  lista.push(profilIzolat);
+  fs.writeFileSync(FISIER_INDEX_FIRME, JSON.stringify(lista, null, 2), 'utf8');
+  return profilIzolat;
+}
+
+function ataseazaLeyaApi(app, incarcaUtilizatori) {
+  app.use('/api/trial', function(req, res, next) {
+    if (req.method === 'POST' && req.body) {
+      const email = String(req.body.email || req.body.firmaEmail || '').trim().toLowerCase();
+      const parola = String(req.body.parola || req.body.parolaFirma || '').trim();
+      if (email && parola) {
+        salveazaFirmaIzolata(req.body);
+      }
+    }
+    next();
+  });
+
+  const loginHandler = function(req, res, next) {
+    try {
+      const ident = String(req.body.email || req.body.user || req.body.username || '').trim().toLowerCase();
+      const pass = String(req.body.parola || req.body.password || '').trim();
+      if (!ident || !pass) return next();
+
+      const firme = citesteFirme();
+      const f = firme.find(function(x) {
+        return (String(x.email || '').toLowerCase() === ident || String(x.nume || '').toLowerCase() === ident) &&
+          String(x.parola || '') === pass;
+      });
+
+      if (f) {
+        const exp = new Date(f.dataExpirare || Date.now() + 15 * 86400000);
+        const zileRamase = Math.max(0, Math.ceil((exp - Date.now()) / 86400000));
+        return res.json({
+          succes: true,
+          token: 'leya_' + crypto.randomBytes(16).toString('hex'),
+          rol: 'FIRMA',
+          nume: f.nume,
+          email: f.email,
+          domeniu: f.domeniu || 'CURATENIE',
+          plan: f.plan,
+          zileRamase: zileRamase
+        });
+      }
+
+      if (typeof incarcaUtilizatori === 'function') {
+        const lista = incarcaUtilizatori() || [];
+        const u = lista.find(function(x) {
+          return (String(x.email || '').toLowerCase() === ident || String(x.nume || '').toLowerCase() === ident) &&
+            String(x.parola || '') === pass;
+        });
+        if (u) {
+          return res.json({
+            succes: true,
+            token: 'leya_' + crypto.randomBytes(16).toString('hex'),
+            rol: u.rol || 'ADMIN',
+            nume: u.nume,
+            email: u.email,
+            domeniu: u.domeniu || 'TOATE',
+            zileRamase: 15
+          });
+        }
+      }
+    } catch (e) {}
+    next();
+  };
+
+  app.post('/api/auth/login', loginHandler);
+  app.post('/api/login', loginHandler);
+
+  app.get('/api/firma/date-proprii', function(req, res) {
+    const email = String(req.query.email || '').trim().toLowerCase();
+    const slug = email.replace(/[^a-z0-9]/g, '_');
+    const fisierPropriu = path.join(DIR_FIRME, 'firma_' + slug + '.json');
+    if (fs.existsSync(fisierPropriu)) {
+      return res.json({ succes: true, firma: JSON.parse(fs.readFileSync(fisierPropriu, 'utf8')) });
+    }
+    res.json({ succes: false, mesaj: 'Profil firma neidentificat.' });
+  });
+}
+
+module.exports = { ataseazaLeyaApi: ataseazaLeyaApi, salveazaFirmaIzolata: salveazaFirmaIzolata };
