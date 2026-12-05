@@ -9,6 +9,22 @@ async function trimiteEmailLeya(destinatar, subiect, htmlContinut) {
   const userGmail = process.env.LEYA_GMAIL_USER || 'leyaplatform@gmail.com';
   const passGmail = process.env.LEYA_GMAIL_PASS || '';
   arhiveazaPermanent('emailuri_trimise', { deLa: userGmail, catre: destinatar, subiect: subiect, status: passGmail ? 'TRIMIS_GMAIL' : 'IN_ASTEPTARE_PAROLA_APP' });
+  const brevoKey = process.env.BREVO_API_KEY || '';
+  if (brevoKey) {
+    try {
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'accept': 'application/json', 'api-key': brevoKey, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          sender: { name: 'Platforma LEYA', email: userGmail },
+          to: [{ email: destinatar }, { email: userGmail }],
+          subject: subiect,
+          htmlContent: htmlContinut
+        })
+      });
+      return r.ok;
+    } catch (e) { return false; }
+  }
   if (!nodemailer || !passGmail) return false;
   try {
     const transporter = nodemailer.createTransport({
