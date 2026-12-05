@@ -818,8 +818,72 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
+<style>
+  aside, .sidebar, nav { max-width: 240px !important; width: 240px !important; }
+  main, .main, .content, .main-content, #mainContent { display: block !important; visibility: visible !important; opacity: 1 !important; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const rol = localStorage.getItem('leya_rol');
+  const nume = localStorage.getItem('leya_nume');
+  const domeniu = localStorage.getItem('leya_domeniu');
+
+  if (rol === 'FIRMA' && nume) {
+    // Afisam explicit panoul de sus al firmei daca zona din dreapta era ascunsa de vechiul script
+    const dreapta = document.querySelector('main, .main, .content, .main-content') || document.body.children[1];
+    if (dreapta) {
+      dreapta.style.display = 'block';
+      dreapta.style.visibility = 'visible';
+      dreapta.style.opacity = '1';
+      if (dreapta.innerText.trim().length < 20) {
+        dreapta.innerHTML = `
+          <div style="padding:28px; font-family:'Segoe UI',sans-serif;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+              <div>
+                <h1 style="margin:0; font-size:26px; color:#0f172a;">Bun venit, ${nume}!</h1>
+                <p style="margin:4px 0 0; color:#64748b; font-size:14px;">Domeniu activ: <strong>${domeniu || 'CURĂȚENIE'}</strong> • Cont izolat 100% (15 zile gratuite)</p>
+              </div>
+              <div style="font-size:12px; color:#0284c7; font-weight:700;">Suport & Contracte: <a href="mailto:leyaplatform@gmail.com" style="color:#0284c7;">leyaplatform@gmail.com</a></div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:16px; margin-bottom:24px;">
+              <div style="background:#fff; padding:20px; border-radius:14px; box-shadow:0 4px 14px rgba(0,0,0,0.06);">
+                <div style="font-size:13px; color:#64748b; font-weight:600;">Număr Cereri</div>
+                <div style="font-size:32px; font-weight:800; color:#0f172a; margin-top:6px;">0</div>
+              </div>
+              <div style="background:#fff; padding:20px; border-radius:14px; box-shadow:0 4px 14px rgba(0,0,0,0.06);">
+                <div style="font-size:13px; color:#64748b; font-weight:600;">Număr Oferte</div>
+                <div style="font-size:32px; font-weight:800; color:#0284c7; margin-top:6px;">0</div>
+              </div>
+              <div style="background:#fff; padding:20px; border-radius:14px; box-shadow:0 4px 14px rgba(0,0,0,0.06);">
+                <div style="font-size:13px; color:#64748b; font-weight:600;">Status Abonament</div>
+                <div style="font-size:18px; font-weight:800; color:#059669; margin-top:10px;">Activ (15 Zile Gratuite)</div>
+              </div>
+            </div>
+            <div style="background:#fff; padding:22px; border-radius:14px; box-shadow:0 4px 14px rgba(0,0,0,0.06);">
+              <h3 style="margin:0 0 8px; color:#0f172a;">Evoluția cererilor și ofertelor</h3>
+              <p style="margin:0; color:#64748b; font-size:14px;">Folosește butonul <strong>„Prețurile Mele”</strong> din stânga pentru a introduce tarifele firmei tale. De îndată ce un client solicită o ofertă în domeniul <strong>${domeniu || 'CURĂȚENIE'}</strong>, aceasta va apărea aici spre aprobare.</p>
+            </div>
+          </div>`;
+      }
+    }
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue.includes('Administrator')) node.nodeValue = node.nodeValue.replace(/Administrator/g, nume);
+      if (node.nodeValue.includes('DOMENIU: GENERAL')) node.nodeValue = node.nodeValue.replace(/DOMENIU:\s*GENERAL/g, 'DOMENIU: ' + (domeniu || 'CURĂȚENIE'));
+    }
+
+    const btnAdmin = ['Clienți (+ User/Parolă)', 'Calculator Tehnic', 'Firme Multiple', '+ Firmă Nouă', '+ Creează User & Parolă Client'];
+    document.querySelectorAll('a, button').forEach(function(el) {
+      if (btnAdmin.includes((el.textContent || '').trim())) el.style.display = 'none';
+    });
+  }
+});
+</script>
 </body>
 </html>
+
 
 
 

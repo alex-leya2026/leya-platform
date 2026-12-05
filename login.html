@@ -33,7 +33,7 @@
       <label>User / E-mail</label>
       <input type="text" id="loginUser" name="x_user_no_save" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="Introdu emailul sau userul firmei" required>
       <label>Parolă</label>
-      <input type="text" id="loginPass" name="x_pass_no_save" style="-webkit-text-security:disc;" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="Introdu parola" required>
+      <div style="position:relative; margin-bottom:14px;"><input type="text" id="loginPass" name="x_pass_no_save" style="-webkit-text-security:disc; margin-bottom:0; padding-right:95px;" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="Introdu parola" required><button type="button" onclick="togglePass('loginPass', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:#e2e8f0; border:none; border-radius:6px; padding:5px 8px; font-size:11px; font-weight:700; color:#334155; cursor:pointer;">Arată parola</button></div>
       <button type="submit" class="btn">Intră în platformă</button>
       <a class="switch-link" onclick="arataCreareCont()">Nu ai cont? Creează User și Parolă (15 zile gratuite) →</a>
     </form>
@@ -52,7 +52,7 @@
       <label>E-mail Firmă (pentru contract și conectare)</label>
       <input type="email" id="regEmail" autocomplete="off" placeholder="email@firma-ta.ro" required>
       <label>Alege o Parolă</label>
-      <input type="text" id="regParola" style="-webkit-text-security:disc;" autocomplete="off" placeholder="Minim 6 caractere" required>
+      <div style="position:relative; margin-bottom:14px;"><input type="text" id="regParola" style="-webkit-text-security:disc; margin-bottom:0; padding-right:95px;" autocomplete="off" placeholder="Minim 6 caractere" required><button type="button" onclick="togglePass('regParola', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:#e2e8f0; border:none; border-radius:6px; padding:5px 8px; font-size:11px; font-weight:700; color:#334155; cursor:pointer;">Arată parola</button></div>
       <label style="font-weight:400; font-size:12px; display:flex; gap:8px; align-items:flex-start;">
         <input type="checkbox" id="regAcord" style="width:auto; margin-top:2px;" required>
         <span>Sunt de acord cu clauzele contractului LEYA (15 zile gratuite, fără retragere automată).</span>
@@ -63,6 +63,16 @@
   </div>
 
   <script>
+        function togglePass(id, btn) {
+      const inp = document.getElementById(id);
+      if (inp.style.webkitTextSecurity === 'none') {
+        inp.style.webkitTextSecurity = 'disc';
+        btn.textContent = 'Arată parola';
+      } else {
+        inp.style.webkitTextSecurity = 'none';
+        btn.textContent = 'Ascunde';
+      }
+    }
     function arataCreareCont() {
       document.getElementById('formLogin').style.display = 'none';
       document.getElementById('formRegister').style.display = 'block';
@@ -145,4 +155,5 @@
   </script>
 </body>
 </html>
+
 
