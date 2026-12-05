@@ -220,7 +220,34 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
   });
 
     // Salvare tarife proprii ale firmei (vizibile apoi si in panoul Administratorului)
-    app.post('/api/contracte/semneaza', function(req, res) {
+    app.post('/api/contracte/trimite-email', async (req, res) => {
+    const firma = String(req.body.firma || 'Firmă Parteneră').trim();
+    const email = String(req.body.email || '').trim();
+    const domeniu = String(req.body.domeniu || 'GENERAL').trim();
+    const link = String(req.body.link || 'https://leyaplatform.com').trim();
+    const brevoKey = process.env.BREVO_API_KEY || '';
+    const senderEmail = process.env.LEYA_GMAIL_USER || 'leyaplatform@gmail.com';
+    if (!brevoKey) return res.json({ succes: false, mesaj: 'Lipsește BREVO_API_KEY în Railway.' });
+    try {
+      const urlBrevo = 'https://api' + '.brevo' + '.com/v3/smtp/email';
+      const r = await fetch(urlBrevo, {
+        method: 'POST',
+        headers: { 'accept': 'application/json', 'api-key': brevoKey, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          sender: { name: 'Platforma LEYA', email: senderEmail },
+          to: [{ email: email }, { email: senderEmail }],
+          subject: 'Contract de Colaborare Platforma LEYA (15 Zile Gratuite) - ' + firma,
+          htmlContent: '<div style="font-family:Arial,sans-serif;max-width:600px;padding:20px;border:1px solid #cbd5e1;border-radius:10px;"><h2 style="color:#0284c7;">Bun venit în Platforma LEYA, ' + firma + '!</h2><p>Beneficiați de <strong>15 zile complet gratuite</strong> fără nicio obligație ulterioară.</p><p><a href="' + link + '" style="background:#059669;color:#fff;padding:12px 20px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;">Deschide și Confirmă Contractul</a></p><p style="font-size:12px;color:#64748b;">Echipa Platforma LEYA • leyaplatform@gmail.com</p></div>'
+        })
+      });
+      const txt = await r.text();
+      return res.json({ succes: r.ok, status: r.status, detaliu: txt });
+    } catch (e) {
+      return res.json({ succes: false, mesaj: e.message });
+    }
+  });
+
+  app.post('/api/contracte/semneaza', function(req, res) {
     const inreg = {
       firma: req.body.firma || '',
       email: req.body.email || '',
@@ -272,69 +299,10 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
       status: 'ASTEPTARE_APROBARE_FIRMA',
       data: new Date().toISOString()
     };
-    gasit.firma.oferte = gasit.firma.oferte || [];
-    gasit.firma.oferte.unshift(ofertaNoua);
-    fs.writeFileSync(gasit.cale, JSON.stringify(gasit.firma, null, 2), 'utf8');
-    arhiveazaPermanent('oferte_generate', Object.assign({ firma: gasit.firma.nume, emailFirma: gasit.firma.email }, ofertaNoua));
-    return res.json({ succes: true, oferta: ofertaNoua });
-  });
 
-  // Aprobare oferta de catre Firma -> gata de trimis de Admin la client
-  app.post('/api/oferte/aproba-firma', function(req, res) {
-    const emailFirma = String(req.body.emailFirma || '').trim().toLowerCase();
-    const ofertaId = String(req.body.ofertaId || '');
-    const gasit = cautaFirmaDupaEmail(emailFirma);
-    if (!gasit) return res.json({ succes: false, mesaj: 'Firma nu a fost găsită.' });
-    const of = (gasit.firma.oferte || []).find(o => o.id === ofertaId);
-    if (!of) return res.json({ succes: false, mesaj: 'Oferta nu a fost găsită.' });
-    of.status = 'APROBATA_DE_FIRMA_GATA_DE_TRIMIS_CLIENT';
-    of.aprobataLa = new Date().toISOString();
-    fs.writeFileSync(gasit.cale, JSON.stringify(gasit.firma, null, 2), 'utf8');
-    arhiveazaPermanent('oferte_aprobate', Object.assign({ firma: gasit.firma.nume, emailFirma: gasit.firma.email }, of));
-    return res.json({ succes: true, oferta: of });
-  });
-
-  app.get('/api/firma/date-proprii', function(req, res) {
-    const email = String(req.query.email || '').trim().toLowerCase();
-    const slug = email.replace(/[^a-z0-9]/g, '_');
-    const dirDom = path.join(DIR_FIRME, domeniu); if (!fs.existsSync(dirDom)) fs.mkdirSync(dirDom, { recursive: true }); const fisierPropriu = path.join(dirDom, 'firma_' + slug + '.json');
-    if (fs.existsSync(fisierPropriu)) {
-      return res.json({ succes: true, firma: JSON.parse(fs.readFileSync(fisierPropriu, 'utf8')) });
-    }
-    res.json({ succes: false, mesaj: 'Profil firma neidentificat.' });
+    arhiveazaPermanent('oferte_calculate', oferta);
+    return res.json({ succes: true, oferta: oferta });
   });
 }
 
-  app.post('/api/contracte/trimite-email', async (req, res) => {
-    const firma = String(req.body.firma || 'Firmă Parteneră').trim();
-    const email = String(req.body.email || '').trim();
-    const domeniu = String(req.body.domeniu || 'GENERAL').trim();
-    const link = String(req.body.link || 'https://leyaplatform.com').trim();
-    const brevoKey = process.env.BREVO_API_KEY || '';
-    const senderEmail = process.env.LEYA_GMAIL_USER || 'leyaplatform@gmail.com';
-    if (!brevoKey) return res.json({ succes: false, mesaj: 'Lipsește BREVO_API_KEY în Railway.' });
-    try {
-      const r = await fetch('https://api' + '.brevo' + '.com/v3/smtp/email', {
-        method: 'POST',
-        headers: { 'accept': 'application/json', 'api-key': brevoKey, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          sender: { name: 'Platforma LEYA', email: senderEmail },
-          to: [{ email: email }, { email: senderEmail }],
-          subject: 'Contract de Colaborare Platforma LEYA (15 Zile Gratuite) - ' + firma,
-          htmlContent: '<div style="font-family:Arial,sans-serif;max-width:600px;padding:20px;border:1px solid #cbd5e1;border-radius:10px;"><h2 style="color:#0284c7;">Bun venit în Platforma LEYA, ' + firma + '!</h2><p>Beneficiați de <strong>15 zile complet gratuite</strong> fără nicio obligație ulterioară.</p><p><a href="' + link + '" style="background:#059669;color:#fff;padding:12px 20px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;">Deschide și Confirmă Contractul</a></p><p style="font-size:12px;color:#64748b;">Echipa Platforma LEYA • leyaplatform@gmail.com</p></div>'
-        })
-      });
-      const txt = await r.text();
-      return res.json({ succes: r.ok, status: r.status, detaliu: txt });
-    } catch (e) {
-      return res.json({ succes: false, mesaj: e.message });
-    }
-  });
 module.exports = { ataseazaLeyaApi: ataseazaLeyaApi, salveazaFirmaIzolata: salveazaFirmaIzolata };
-
-
-
-
-
-
-
