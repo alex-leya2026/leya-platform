@@ -2,6 +2,19 @@
 const path = require('path');
 const crypto = require('crypto');
 
+const DIR_ARHIVA = path.join(__dirname, '..', 'LEYA-ARHIVA-DOSARE');
+if (!fs.existsSync(DIR_ARHIVA)) {
+  fs.mkdirSync(DIR_ARHIVA, { recursive: true });
+}
+function arhiveazaPermanent(tipDosar, inregistrare) {
+  try {
+    const fisier = path.join(DIR_ARHIVA, 'dosar_' + tipDosar + '.json');
+    let lista = [];
+    if (fs.existsSync(fisier)) lista = JSON.parse(fs.readFileSync(fisier, 'utf8'));
+    lista.push(Object.assign({ arhivatLa: new Date().toISOString() }, inregistrare));
+    fs.writeFileSync(fisier, JSON.stringify(lista, null, 2), 'utf8');
+  } catch (e) {}
+}
 const DIR_FIRME = path.join(__dirname, '..', 'LEYA-FIRME-IZOLATE');
 const FISIER_INDEX_FIRME = path.join(__dirname, '..', 'firme-leya.json');
 
@@ -27,7 +40,7 @@ function salveazaFirmaIzolata(dateFirma) {
   const telefon = String(dateFirma.telefon || '').trim();
   const slug = email.replace(/[^a-z0-9]/g, '_');
 
-  const fisierPropriu = path.join(DIR_FIRME, 'firma_' + slug + '.json');
+  const dirDom = path.join(DIR_FIRME, domeniu); if (!fs.existsSync(dirDom)) fs.mkdirSync(dirDom, { recursive: true }); const fisierPropriu = path.join(dirDom, 'firma_' + slug + '.json');
   const profilIzolat = {
     id: 'LEYA-' + Date.now().toString().slice(-6),
     nume: nume,
@@ -52,6 +65,7 @@ function salveazaFirmaIzolata(dateFirma) {
   });
   lista.push(profilIzolat);
   fs.writeFileSync(FISIER_INDEX_FIRME, JSON.stringify(lista, null, 2), 'utf8');
+  arhiveazaPermanent('firme_si_contracte', profilIzolat);
   return profilIzolat;
 }
 
@@ -154,7 +168,7 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
   app.get('/api/firma/date-proprii', function(req, res) {
     const email = String(req.query.email || '').trim().toLowerCase();
     const slug = email.replace(/[^a-z0-9]/g, '_');
-    const fisierPropriu = path.join(DIR_FIRME, 'firma_' + slug + '.json');
+    const dirDom = path.join(DIR_FIRME, domeniu); if (!fs.existsSync(dirDom)) fs.mkdirSync(dirDom, { recursive: true }); const fisierPropriu = path.join(dirDom, 'firma_' + slug + '.json');
     if (fs.existsSync(fisierPropriu)) {
       return res.json({ succes: true, firma: JSON.parse(fs.readFileSync(fisierPropriu, 'utf8')) });
     }
@@ -163,4 +177,6 @@ function ataseazaLeyaApi(app, incarcaUtilizatori) {
 }
 
 module.exports = { ataseazaLeyaApi: ataseazaLeyaApi, salveazaFirmaIzolata: salveazaFirmaIzolata };
+
+
 
