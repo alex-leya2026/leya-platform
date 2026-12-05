@@ -77,9 +77,6 @@
     </style>
 </head>
 <body>
-<div style="background:#0f172a; border-bottom:1px solid #334155; color:#f8fafc; text-align:center; padding:8px 14px; font-size:13px;">
-   Spațiu Firmă Izolat LEYA | Contact Administrator & Contracte: <a href="mailto:leyaplatform@gmail.com" style="color:#38bdf8; font-weight:bold; text-decoration:none;">leyaplatform@gmail.com</a>
-</div>
     <aside class="sidebar">
         <div>
             <div class="brand">
@@ -542,5 +539,45 @@ async function incarcaTarife() {
     });
   }
 </script>
+<style>
+  aside, .sidebar, nav { max-width: 240px !important; width: 240px !important; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const rol = localStorage.getItem('leya_rol');
+  const nume = localStorage.getItem('leya_nume');
+  const domeniu = localStorage.getItem('leya_domeniu');
+  const email = localStorage.getItem('leya_email');
+
+  if (rol === 'FIRMA' && nume) {
+    // 1. Inlocuim "Administrator" cu numele firmei si domeniul ei (ex. CURATENIE)
+    document.body.innerHTML = document.body.innerHTML
+      .replace(/Bun venit,\s*Administrator!/gi, 'Bun venit, ' + nume + '!')
+      .replace(/DOMENIU:\s*GENERAL/gi, 'DOMENIU: ' + (domeniu || 'CURĂȚENIE'))
+      .replace(/>Administrator</g, '>' + nume + '<');
+
+    // 2. Ascundem sectiunile dedicate exclusiv Administratorului
+    document.querySelectorAll('a, button, li, div').forEach(function(el) {
+      const txt = (el.textContent || '').trim();
+      if (txt === 'Clienți (+ User/Parolă)' || txt === 'Firme Multiple') {
+        el.style.display = 'none';
+      }
+      if (el.className && typeof el.className === 'string' && el.className.includes('card') && txt.includes('Bază de date clienți')) {
+        el.style.display = 'none';
+      }
+    });
+
+    // 3. Adaugam discret emailul platformei leyaplatform@gmail.com in bara de sus fara sa marim sidebar-ul
+    const header = document.querySelector('header, .top-bar, .header');
+    if (header && !header.textContent.includes('leyaplatform@gmail.com')) {
+      const badge = document.createElement('span');
+      badge.style.cssText = 'font-size:12px; color:#0284c7; font-weight:700; margin-left:12px;';
+      badge.innerHTML = 'Suport & Contracte: <a href="mailto:leyaplatform@gmail.com" style="color:#0284c7;">leyaplatform@gmail.com</a>';
+      header.appendChild(badge);
+    }
+  }
+});
+</script>
 </body>
 </html>
+
