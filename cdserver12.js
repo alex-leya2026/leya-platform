@@ -501,6 +501,14 @@ app.post('/api/inregistrare-firma-noua', async (req, res) => {
     else reg.push(userNou);
     fs.writeFileSync(regPath, JSON.stringify(reg, null, 2), 'utf8');
 
+    
+    const linkContractCurat = '${linkContractCurat}?' + new URLSearchParams({
+      email: cleanEmail,
+      nume: userNou.nume,
+      domeniu: userNou.domeniu,
+      parola: userNou.parola
+    }).toString();
+
     const contractHtml = `
       <div style="font-family:Arial,sans-serif;max-width:650px;margin:auto;border:1px solid #cbd5e1;border-radius:12px;padding:24px;">
         <h2 style="color:#0284c7;">CONTRACT DE PARTENERIAT ȘI TESTARE — PLATFORMA LEYA</h2>
