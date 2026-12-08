@@ -462,6 +462,90 @@ contracts.ataseazaRuteContracte(app);
 const { ataseazaLeyaApi } = require('./LEYA-API/leyaApi'); ataseazaLeyaApi(app, incarcaUtilizatori);
 const PORT = process.env.PORT
  || 8080;
+
+app.post('/api/inregistrare-firma-noua', async (req, res) => {
+  try {
+    const b = req.body || {};
+    const numeFirma = b.numeFirma || b.nume || b.firma || '';
+    const cui = b.cui || '';
+    const email = b.email || b.user || '';
+    const parola = b.parola || b.password || '';
+    const domeniu = b.domeniu || 'GENERAL';
+    const telefon = b.telefon || '';
+
+    if (!email || !parola || !numeFirma) {
+      return res.status(400).json({ ok: false, mesaj: 'Completează numele firmei, emailul și parola!' });
+    }
+    const cleanEmail = String(email).trim().toLowerCase();
+    const regPath = path.join(__dirname, 'LEYA-VAULT', 'registru-parole.json');
+    let reg = [];
+    try { reg = JSON.parse(fs.readFileSync(regPath, 'utf8')); } catch (e) {}
+
+    const existIdx = reg.findIndex(u => String(u.email || '').trim().toLowerCase() === cleanEmail);
+    const expira = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const userNou = {
+      email: cleanEmail,
+      parola: String(parola).trim(),
+      nume: String(numeFirma).trim(),
+      cui: String(cui).trim(),
+      telefon: String(telefon).trim(),
+      domeniu: String(domeniu).trim(),
+      rol: 'FIRMA',
+      firmaEmail: cleanEmail,
+      plan: 'START (15 zile gratuite)',
+      dataExpirare: expira,
+      ultimaActualizare: new Date().toISOString()
+    };
+
+    if (existIdx !== -1) reg[existIdx] = userNou;
+    else reg.push(userNou);
+    fs.writeFileSync(regPath, JSON.stringify(reg, null, 2), 'utf8');
+
+    const contractHtml = `
+      <div style="font-family:Arial,sans-serif;max-width:650px;margin:auto;border:1px solid #cbd5e1;border-radius:12px;padding:24px;">
+        <h2 style="color:#0284c7;">CONTRACT DE PARTENERIAT ȘI TESTARE — PLATFORMA LEYA</h2>
+        <p>Bun venit, <strong>${userNou.nume}</strong>!</p>
+        <p>Contul dumneavoastră pe <strong>Platforma LEYA</strong> a fost activat pentru perioada de testare gratuită de <strong>15 zile</strong> (până la data de <strong>${expira}</strong>).</p>
+        <div style="background:#f8fafc;padding:14px;border-radius:8px;margin:16px 0;">
+          <strong>Datele dumneavoastră de conectare:</strong><br>
+          Link conectare: <a href="https://leyaplatform.com">https://leyaplatform.com</a><br>
+          Email / User: <strong>${cleanEmail}</strong><br>
+          Parolă: <strong>${userNou.parola}</strong><br>
+          Domeniu activ: <strong>${userNou.domeniu}</strong>
+        </div>
+        <h3>Clauze Contractuale Principale:</h3>
+        <ol>
+          <li><strong>Perioada de testare (15 zile gratuite):</strong> Fără obligații financiare și fără retragere automată de bani din cont.</li>
+          <li><strong>Funcționare:</strong> Firma își configurează propriile tarife în LEI și primește cereri de ofertă relevante pe domeniul selectat.</li>
+          <li><strong>Confidențialitate & GDPR:</strong> Datele clienților și ale firmei sunt prelucrate strict în scopul generării ofertelor conform legislației GDPR.</li>
+          <li><strong>Activare abonament ulterior:</strong> După cele 15 zile, continuarea se face exclusiv cu acordul firmei prin activarea unui pachet lunar (START 29€, PRO 59€, BUSINESS 99€).</li>
+        </ol>
+        <p style="color:#64748b;font-size:12px;">Document generat și semnat electronic prin Platforma LEYA — leyaplatform.com</p>
+      </div>
+    `;
+
+    if (process.env.RESEND_API_KEY) {
+      await fetch('https://resend.com', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + process.env.RESEND_API_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: 'Platforma LEYA <contact@leyaplatform.com>',
+          to: [cleanEmail],
+          subject: 'Contract Parteneriat LEYA + Date Conectare (' + userNou.nume + ')',
+          html: contractHtml
+        })
+      }).catch(() => {});
+    }
+
+    res.json({ ok: true, mesaj: 'Cont creat și contract trimis pe email!', user: userNou });
+  } catch (err) {
+    res.status(500).json({ ok: false, mesaj: 'Eroare server: ' + err.message });
+  }
+});
+
 app.listen(PORT, '0.0.0.0', () => {
     console.log("Platforma LEYA Multi-Firma ruleaza stabil pe portul " + PORT);
 });
