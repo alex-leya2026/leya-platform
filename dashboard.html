@@ -1,3 +1,6 @@
+<!-- v25000 -->
+<!-- v24000 -->
+<!-- v23000 -->
 <!-- v22000 -->
 <!-- v20000 -->
 <!-- v18000 -->
@@ -168,21 +171,50 @@
 
                     <div class="four-col-work">
                         <div class="card"><div class="card-head"><h3>Cereri de ofertă</h3></div><div id="box-cereri-col"></div></div>
-                        <div class="card" style="border-top: 3px solid #2563eb;">
-                            <div class="card-head"><h3>Formular ofertă</h3></div>
-                            <label class="fld-label">1. Selectează clientul:</label>
-                            <select class="fld" id="inp-client"></select>
-                            <label class="fld-label">2. Serviciu (din tarifele tale):</label>
-                            <select class="fld" id="inp-serviciu-tarif" onchange="recalculeazaAutomat()"></select>
-                            <label class="fld-label">3. Cantitate (<span id="lbl-um">mp</span>):</label>
-                            <input type="number" step="0.1" class="fld" id="inp-cantitate" value="1" oninput="recalculeazaAutomat()">
-                            <div class="calc-preview" id="box-calcul-live">Total: 0 €</div>
-                            <label class="fld-label">4. Status:</label>
-                            <select class="fld" id="inp-status"><option value="Trimisa">Trimite în contul clientului</option><option value="In asteptare">În așteptare</option></select>
-                            <button class="btn-full" onclick="trimiteOfertaCalculata()">Trimite oferta</button>
-                        </div>
-                        <div class="card"><div class="card-head"><h3>Oferte generate</h3></div><div class="quote-box" id="box-deviz-activ"><div style="color:#64748b;">Selectează o ofertă pentru deviz.</div></div></div>
-                        <div class="card"><div class="card-head"><h3>Bază de date clienți</h3><button class="btn-mini" onclick="deschideModalClient()">+ Client nou</button></div><div id="box-clienti-col"></div></div>
+                        <div class="card">
+  <div class="card-head"><h3>Formular ofertă</h3></div>
+  <label style="font-size:12px;font-weight:bold;">1. Selectează clientul:</label>
+  <select id="fSelectClientReal" onchange="actCalc()" style="width:100%;padding:7px;margin:4px 0 8px;"><option value="">-- Niciun client selectat --</option></select>
+  <label style="font-size:12px;font-weight:bold;">2. Domeniu / Serviciu:</label>
+  <select id="fSelectDomeniu" onchange="actCalc()" style="width:100%;padding:7px;margin:4px 0 8px;">
+    <option value="CURATENIE">Curățenie</option>
+    <option value="CONSTRUCTII">Construcții</option>
+    <option value="GARDURI">Garduri</option>
+    <option value="TAMPLARIE_PVC">Tâmplărie PVC</option>
+    <option value="TERMOPANE">Termopane (Uși - Geamuri)</option>
+    <option value="ACOPERISURI">Acoperișuri</option>
+  </select>
+  <label style="font-size:12px;font-weight:bold;">3. Dimensiuni (Lungime x Lățime):</label>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px;">
+    <input type="number" id="fLungimeM" placeholder="Lungime (m)" step="0.1" oninput="actCalc()" style="padding:7px;">
+    <input type="number" id="fLatimeM" placeholder="Lățime (m)" step="0.1" oninput="actCalc()" style="padding:7px;">
+  </div>
+  <div id="boxIntrebareOscilobatant" style="display:none;margin-bottom:8px;">
+    <label style="color:#b45309;font-weight:bold;font-size:12px;">Geamuri: Doriți oscilobatant?</label>
+    <select id="fOscilobatantOpt" onchange="actCalc()" style="width:100%;padding:7px;">
+      <option value="NU">Nu</option>
+      <option value="DA">Da (oscilobatant)</option>
+    </select>
+  </div>
+  <label style="font-size:12px;font-weight:bold;">4. Firma Parteneră & Tarif (LEI/mp):</label>
+  <select id="fSelectFirmaDest" style="width:100%;padding:7px;margin:4px 0 6px;"><option value="">-- Alege firma --</option></select>
+  <input type="number" id="fPretMpLei" placeholder="Tarif LEI / mp" oninput="actCalc()" style="width:100%;box-sizing:border-box;padding:7px;margin-bottom:8px;">
+  <div id="afisajTotalOfertaLei" style="text-align:center;padding:8px;border:1px dashed #94a3b8;border-radius:8px;margin-bottom:8px;font-weight:bold;">Total: </div>
+  <button type="button" id="btnTrimiteOfertaLaFirma" style="width:100%;background:#0284c7;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;">Trimite firmei spre aprobare</button>
+  <div id="msgFluxForm" style="margin-top:6px;font-size:11px;font-weight:bold;color:#059669;"></div>
+</div><div class="card"><div class="card-head"><h3>Oferte generate</h3></div><div class="quote-box" id="box-deviz-activ"><div style="color:#64748b;">Selectează o ofertă pentru deviz.</div></div></div>
+                        <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+  <div style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;">
+    <h3 style="margin:0 0 6px;font-size:14px;">Bază de date clienți</h3>
+    <div style="font-size:11px;color:#64748b;margin-bottom:6px;">Clienți reali cu abonament activ:</div>
+    <div id="listaClientiAbonament" style="font-size:12px;">Momentan 0 clienți cu abonament.</div>
+  </div>
+  <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:10px;">
+    <h3 style="margin:0 0 6px;font-size:14px;color:#166534;">+ Clienți noi (<span id="nrXClientiNoi">0</span>)</h3>
+    <div style="font-size:11px;color:#15803d;margin-bottom:6px;">Clienți care abia și-au făcut cont:</div>
+    <div id="subListaClientiNoi" style="font-size:12px;">Momentan 0 clienți noi.</div>
+  </div>
+</div>
                     </div>
                 </div>
 
