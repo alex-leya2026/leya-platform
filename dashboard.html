@@ -1,3 +1,4 @@
+<!-- v35000 -->
 <!-- v27000 -->
 <!-- v26000 -->
 <!-- v25000 -->
@@ -217,6 +218,15 @@
     <div id="subListaClientiNoi" style="font-size:12px;">Momentan 0 clienți noi.</div>
   </div>
 </div>
+<div id="boxFirmeNoiAdmin" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:10px;margin-top:10px;">
+  <h3 style="margin:0 0 6px;font-size:14px;color:#1e40af;">+ Firme noi înregistrate (<span id="nrXFirmeNoi">0</span>)</h3>
+  <div style="font-size:11px;color:#1d4ed8;margin-bottom:6px;">Parteneri care și-au creat cont (15 zile gratuite):</div>
+  <div id="subListaFirmeNoi" style="font-size:12px;font-weight:bold;">Momentan 0 firme noi.</div>
+</div>
+<div id="boxCereriDeAprobatFirma" style="display:none;background:#fefce8;border:1px solid #fde047;border-radius:10px;padding:10px;margin-top:10px;">
+  <h3 style="margin:0 0 6px;font-size:14px;color:#854d0e;">Cereri de aprobat (<span id="nrCereriDeAprobat">0</span>)</h3>
+  <div id="listaCereriDeAprobatFirma" style="font-size:12px;">Momentan 0 cereri de aprobat.</div>
+</div>
                     </div>
                 </div>
 
@@ -349,6 +359,45 @@ function actCalc() {
   }
 }
 
+
+function getUtilizatorCurent() {
+  var raw = localStorage.getItem('leya_user') || localStorage.getItem('user_current');
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch (e) { return null; }
+}
+
+function aplicaRolUtilizator() {
+  var u = getUtilizatorCurent();
+  if (!u) return;
+  var isAdmin = (u.rol === 'ADMIN');
+  var h1 = document.querySelector('h1');
+  if (h1 && !isAdmin) {
+    h1.textContent = 'Bun venit, ' + (u.nume || 'Partener') + '!';
+  }
+  var domBadge = Array.from(document.querySelectorAll('div,span')).find(el => el.children.length === 0 && el.textContent.includes('DOMENIU:'));
+  if (domBadge && !isAdmin) {
+    domBadge.textContent = 'DOMENIU: ' + (u.domeniu || '');
+  }
+  var subUser = Array.from(document.querySelectorAll('div,span')).find(el => el.children.length === 0 && el.textContent.trim() === 'Administrator');
+  if (subUser && !isAdmin) {
+    subUser.textContent = u.nume || u.email;
+  }
+  var bFirme = document.getElementById('boxFirmeNoiAdmin');
+  var bAprob = document.getElementById('boxCereriDeAprobatFirma');
+  if (bFirme) bFirme.style.display = isAdmin ? 'block' : 'none';
+  if (bAprob) bAprob.style.display = !isAdmin ? 'block' : 'none';
+}
+aplicaRolUtilizator();
+
+async function aprobaOfertaFirma(idOferta) {
+  await fetch('/api/flux-oferte/aproba-firma', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: idOferta })
+  });
+  sincronizeazaDate();
+}
+
 async function sincronizeazaDate() {
   try {
     var r = await fetch('/api/flux-oferte/toate');
@@ -374,7 +423,26 @@ async function sincronizeazaDate() {
       });
     }
 
-    var firme = data.firmeR || data.firme || [];
+    var uCurent = getUtilizatorCurent();
+    var firme = data.firmeNoi || data.firmeR || data.firme || [];
+    var nrF = document.getElementById('nrXFirmeNoi');
+    var subF = document.getElementById('subListaFirmeNoi');
+    if (nrF) nrF.textContent = String(firme.length);
+    if (subF) subF.innerHTML = firme.length ? firme.map(function(f) { return '• ' + f.nume + ' (' + f.email + ') — Domeniu: ' + (f.domeniu || ''); }).join('<br>') : 'Momentan 0 firme noi.';
+
+    if (uCurent && uCurent.rol === 'FIRMA') {
+      var oferteMele = (data.oferte || []).filter(function(o) {
+        return String(o.firmaEmail || '').toLowerCase() === String(uCurent.email || '').toLowerCase() && o.status === 'IN_ASTEPTARE_FIRMA';
+      });
+      var nrAp = document.getElementById('nrCereriDeAprobat');
+      var listAp = document.getElementById('listaCereriDeAprobatFirma');
+      if (nrAp) nrAp.textContent = String(oferteMele.length);
+      if (listAp) {
+        listAp.innerHTML = oferteMele.length ? oferteMele.map(function(o) {
+          return '<div style="padding:6px;border-bottom:1px solid #fde047;"><strong>' + o.clientNume + '</strong> — ' + o.detaliiLucrare + ' | <strong>' + o.totalLei + ' LEI</strong> <button type="button" onclick="aprobaOfertaFirma(\'' + o.id + '\')" style="background:#16a34a;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;margin-left:6px;">Aprobă oferta</button></div>';
+        }).join('') : 'Momentan 0 cereri de aprobat.';
+      }
+    }
     var sFm = document.getElementById('fSelectFirmaDest');
     if (sFm && sFm.options.length <= 1 && firme.length > 0) {
       firme.forEach(function(f) {

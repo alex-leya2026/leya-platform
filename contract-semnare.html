@@ -1,3 +1,4 @@
+<!-- v35000 -->
 <!-- v31000 -->
 <!DOCTYPE html>
 <html lang="ro">
@@ -65,95 +66,46 @@
     </div>
   </div>
 
-  <script>
-    var p = new URLSearchParams(window.location.search);
-    var firma = p.get('nume') || 'Firmă Parteneră';
-    var email = p.get('email') || '';
-    var domeniu = p.get('domeniu') || 'GENERAL';
-    document.getElementById('cFirma').textContent = firma;
-    document.getElementById('cEmail').textContent = email || 'email necompletat';
-    document.getElementById('cDomeniu').textContent = domeniu;
+  
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const params = new URLSearchParams(window.location.search);
+    const firmaNume = params.get('firma') || params.get('nume') || '';
+    const firmaEmail = (params.get('email') || '').trim().toLowerCase();
+    const firmaDomeniu = params.get('domeniu') || '';
+    const firmaParola = params.get('parola') || '';
+    const firmaCui = params.get('cui') || '';
 
-    var linkCurent = window.location.href;
-    var corpMail = encodeURIComponent('Bună ziua,\n\nVă transmitem Contractul de Colaborare pentru Platforma LEYA (' + firma + ', domeniu ' + domeniu + ').\nBeneficiați de 15 zile complet gratuite fără nicio obligație ulterioară.\n\nAccesați contractul și bifați acordul aici:\n' + linkCurent + '\n\nCu stimă,\nEchipa Platforma LEYA (leyaplatform@gmail.com)');
-    document.getElementById('btnWhatsappFirma').href = 'https://wa.me' + corpMail;
-
-    function trimiteEmailAcum() {
-      var btn = document.getElementById('btnTrimiteServer');
-      var box = document.getElementById('mesajConfirmare');
-      var destinatar = email;
-      if (!destinatar || destinatar.indexOf('@') === -1) {
-        destinatar = prompt('Introdu adresa de email a firmei partenere:', '');
-        if (!destinatar) return;
-      }
-      btn.disabled = true;
-      btn.textContent = 'Se trimite emailul...';
-      box.style.display = 'block';
-      box.innerHTML = 'Se trimite contractul către <strong>' + destinatar + '</strong>...';
-
-      fetch('/api/contracte/trimite-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ firma: firma, email: destinatar, domeniu: domeniu, link: linkCurent })
-      })
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
-        btn.disabled = false;
-        btn.textContent = 'Trimite pe Email către Firmă';
-        if (res.succes) {
-          box.innerHTML = 'Email trimis cu succes către <strong>' + destinatar + '</strong> (și copie la leyaplatform@gmail.com)!';
-        } else {
-          box.innerHTML = 'Mesaj server email: ' + (res.detaliu || res.mesaj || 'Eroare necunoscută');
+    const btnAcord = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('înregistrează') || b.textContent.includes('Accept') || b.textContent.includes('Semneaz'));
+    if (btnAcord) {
+      btnAcord.disabled = false;
+      btnAcord.textContent = 'Semnează Contractul și Intră în Cont';
+      btnAcord.onclick = async function() {
+        if (!firmaEmail || !firmaNume) { alert('Lipsesc datele firmei din link!'); return; }
+        btnAcord.textContent = 'Se activează contul și se trimite contractul...';
+        try {
+          const r = await fetch('/api/inregistrare-firma-noua', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              numeFirma: firmaNume,
+              email: firmaEmail,
+              parola: firmaParola,
+              domeniu: firmaDomeniu,
+              cui: firmaCui
+            })
+          });
+          const data = await r.json();
+          if (!data.ok) { alert(data.mesaj || 'Eroare la înregistrare'); return; }
+          localStorage.setItem('leya_user', JSON.stringify(data.user));
+          localStorage.setItem('user_current', JSON.stringify(data.user));
+          window.location.href = '/dashboard.html?v=35000';
+        } catch (e) {
+          alert('Eroare la activare: ' + e.message);
         }
-      })
-      .catch(function(err) {
-        btn.disabled = false;
-        btn.textContent = 'Trimite pe Email către Firmă';
-        box.innerHTML = 'Eroare conexiune: ' + err.message;
-      });
+      };
     }
-
-    function copiazaLinkContract() {
-      navigator.clipboard.writeText(linkCurent);
-      var box = document.getElementById('mesajConfirmare');
-      box.style.display = 'block';
-      box.innerHTML = 'Link-ul contractului pentru <strong>' + firma + '</strong> a fost copiat! Îl poți lipi și trimite direct firmei partenere.';
-    }
-
-    function confirmaAcordContract() {
-      var bifa = document.getElementById('bifaAcordContract').checked;
-      if (!bifa) {
-        alert('Te rugăm să bifezi căsuța prin care ești de acord cu termenii și condițiile contractuale.');
-        return;
-      }
-      var btn = document.getElementById('btnConfirmaAcord');
-      btn.disabled = true;
-      btn.textContent = 'Se înregistrează acordul...';
-
-      fetch('/api/contracte/semneaza', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          firma: firma,
-          email: email,
-          domeniu: domeniu,
-          semnatar: 'Acord acceptat online (' + firma + ')'
-        })
-      })
-      .then(function(r) { return r.json(); })
-      .then(function() {
-        var box = document.getElementById('mesajConfirmare');
-        box.style.display = 'block';
-        box.innerHTML = 'Acordul contractual pentru <strong>' + firma + '</strong> a fost confirmat și arhivat permanent! <br><br><a href="/dashboard.html" style="color:#0284c7; text-decoration:underline;">Intră acum în Dashboard-ul firmei tale →</a>';
-        btn.textContent = 'Termeni și Condiții Acceptate ✓';
-      })
-      .catch(function() {
-        var box = document.getElementById('mesajConfirmare');
-        box.style.display = 'block';
-        box.innerHTML = 'Acordul contractual pentru <strong>' + firma + '</strong> a fost înregistrat! <br><br><a href="/dashboard.html" style="color:#0284c7; text-decoration:underline;">Intră acum în Dashboard-ul firmei tale →</a>';
-        btn.textContent = 'Termeni și Condiții Acceptate ✓';
-      });
-    }
+  });
   </script>
 </body>
 </html>
