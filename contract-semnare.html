@@ -1,3 +1,4 @@
+<!-- v36000 -->
 <!-- v35000 -->
 <!-- v31000 -->
 <!DOCTYPE html>
@@ -104,6 +105,33 @@
           alert('Eroare la activare: ' + e.message);
         }
       };
+    }
+  });
+  </script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const params = new URLSearchParams(window.location.search);
+    const firmaNume = params.get('firma') || params.get('nume') || '';
+    const firmaEmail = (params.get('email') || '').trim().toLowerCase();
+    const firmaDomeniu = params.get('domeniu') || 'GENERAL';
+
+    const btnConf = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Confirmă Acordul'));
+    if (btnConf && firmaEmail) {
+      btnConf.addEventListener('click', async function() {
+        const savedRaw = localStorage.getItem('leya_user') || localStorage.getItem('user_current');
+        let parolaSaved = 'Leya2026!';
+        try { const p = JSON.parse(savedRaw); if (p && p.parola) parolaSaved = p.parola; } catch (e) {}
+        await fetch('/api/inregistrare-firma-noua', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            numeFirma: firmaNume || firmaEmail,
+            email: firmaEmail,
+            parola: parolaSaved,
+            domeniu: firmaDomeniu
+          })
+        });
+      }, true);
     }
   });
   </script>

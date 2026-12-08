@@ -554,6 +554,30 @@ app.post('/api/inregistrare-firma-noua', async (req, res) => {
   }
 });
 
+
+app.post('/api/auth/login-universal', (req, res) => {
+  try {
+    const b = req.body || {};
+    const email = String(b.email || b.user || '').trim().toLowerCase();
+    const parola = String(b.parola || b.password || '').trim();
+    const regPath = path.join(__dirname, 'LEYA-VAULT', 'registru-parole.json');
+    let reg = [];
+    try { reg = JSON.parse(fs.readFileSync(regPath, 'utf8')); } catch (e) {}
+
+    const gasit = reg.find(u =>
+      String(u.email || '').trim().toLowerCase() === email &&
+      String(u.parola || '').trim() === parola
+    );
+
+    if (!gasit) {
+      return res.status(401).json({ ok: false, mesaj: 'User sau parolă greșită!' });
+    }
+    res.json({ ok: true, user: gasit, token: 'leya_' + Buffer.from(email).toString('base64') });
+  } catch (err) {
+    res.status(500).json({ ok: false, mesaj: 'Eroare server: ' + err.message });
+  }
+});
+
 app.listen(PORT, '0.0.0.0', () => {
     console.log("Platforma LEYA Multi-Firma ruleaza stabil pe portul " + PORT);
 });
