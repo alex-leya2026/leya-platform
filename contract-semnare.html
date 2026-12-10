@@ -1,3 +1,4 @@
+<!-- v38000 -->
 <!-- v36000 -->
 <!-- v35000 -->
 <!-- v31000 -->
@@ -132,6 +133,72 @@
           })
         });
       }, true);
+    }
+  });
+  </script>
+<script id="leyaContractDirect">
+  document.addEventListener('DOMContentLoaded', function() {
+    const params = new URLSearchParams(window.location.search);
+    const firmaNume = (params.get('nume') || params.get('firma') || '').trim();
+    const firmaEmail = (params.get('email') || '').trim().toLowerCase();
+    const firmaDomeniu = (params.get('domeniu') || 'GENERAL').trim();
+
+    document.body.innerHTML = document.body.innerHTML
+      .replace('Firmă Parteneră ()', (firmaNume || 'Firmă Parteneră') + ' (' + firmaEmail + ')')
+      .replace('Domeniu: GENERAL', 'Domeniu: ' + firmaDomeniu);
+
+    const btnConf = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Confirmă Acordul'));
+    if (btnConf) {
+      btnConf.onclick = async function(ev) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+
+        const chk = document.querySelector('input[type="checkbox"]');
+        if (chk && !chk.checked) {
+          alert('Bifează mai întâi acordul contractual!');
+          return;
+        }
+
+        btnConf.disabled = true;
+        btnConf.textContent = 'Se activează contul și se intră în panou...';
+
+        let parolaSaved = '';
+        try {
+          const raw = localStorage.getItem('leya_user') || localStorage.getItem('user_current');
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.parola) parolaSaved = p.parola;
+          }
+        } catch (e) {}
+        if (!parolaSaved) parolaSaved = 'Leya2026!';
+
+        try {
+          const r = await fetch('/api/inregistrare-firma-noua', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              numeFirma: firmaNume || firmaEmail,
+              email: firmaEmail,
+              parola: parolaSaved,
+              domeniu: firmaDomeniu
+            })
+          });
+          const data = await r.json();
+          const userObj = (data && data.user) ? data.user : {
+            email: firmaEmail,
+            nume: firmaNume || firmaEmail,
+            rol: 'FIRMA',
+            domeniu: firmaDomeniu
+          };
+          localStorage.setItem('leya_user', JSON.stringify(userObj));
+          localStorage.setItem('user_current', JSON.stringify(userObj));
+          window.location.href = '/dashboard.html?v=38000';
+        } catch (err) {
+          btnConf.disabled = false;
+          btnConf.textContent = 'Confirmă Acordul Contractual';
+          alert('Eroare la activare: ' + err.message);
+        }
+      };
     }
   });
   </script>
