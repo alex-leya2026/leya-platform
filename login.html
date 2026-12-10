@@ -46,7 +46,8 @@
       <select id="regDomeniu">
         <option value="CURATENIE">Curățenie & Mentenanță</option>
         <option value="CONSTRUCTII">Construcții & Renovări</option>
-        <option value="INSTALATII">Instalații Electrice & Sanitare</option>
+        <option value="INSTALATII_ELECTRICE">Instalații Electrice</option>
+        <option value="SERVICE_AUTO">Service & Reparații Auto</option>
         <option value="TERMOPANE">Tâmplărie PVC & Aluminiu</option>
         <option value="ACOPERISURI">Acoperișuri & Garduri</option>
       </select>
@@ -107,8 +108,8 @@
           localStorage.setItem('leya_nume', rez.nume || '');
           localStorage.setItem('leya_email', rez.email || email);
           localStorage.setItem('leya_domeniu', rez.domeniu || 'CURATENIE');
-          if (rez.rol === 'CLIENT') window.location.href = '/client-panel.html';
-          else window.location.href = '/dashboard.html';
+          if (rez.rol === 'ADMIN') window.location.href = '/dashboard.html';
+          else window.location.href = '/client-panel.html';
         } else {
           box.textContent = rez.mesaj || 'User sau parolă greșită!';
           box.className = 'msg err';
@@ -124,6 +125,7 @@
       const box = document.getElementById('mesajBox');
       const payload = {
         nume: document.getElementById('regNume').value.trim(),
+        user: document.getElementById('regUser').value.trim(),
         domeniu: document.getElementById('regDomeniu').value,
         email: document.getElementById('regEmail').value.trim(),
         parola: document.getElementById('regParola').value.trim()
@@ -154,37 +156,7 @@
       }
     });
   </script>
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    // Interceptam formularul de creare cont nou (15 zile gratuite) ca sa salveze sigur pe server
-    const btns = Array.from(document.querySelectorAll('button'));
-    const btnCreate = btns.find(b => b.textContent.includes('Activează Contul') || b.textContent.includes('Creează'));
-    if (btnCreate) {
-      btnCreate.addEventListener('click', async function() {
-        const inputs = Array.from(document.querySelectorAll('input'));
-        const sel = document.querySelector('select');
-        const nume = (inputs[0] && inputs[0].value || '').trim();
-        const email = (inputs.find(i => i.type === 'email' || i.placeholder.toLowerCase().includes('email'))?.value || '').trim().toLowerCase();
-        const parola = (inputs.find(i => i.type === 'password')?.value || '').trim();
-        const domeniu = sel ? sel.value : 'GENERAL';
-        if (nume && email && parola) {
-          try {
-            const r = await fetch('/api/inregistrare-firma-noua', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ numeFirma: nume, email: email, parola: parola, domeniu: domeniu })
-            });
-            const d = await r.json();
-            if (d.ok && d.user) {
-              localStorage.setItem('leya_user', JSON.stringify(d.user));
-              localStorage.setItem('user_current', JSON.stringify(d.user));
-            }
-          } catch (e) {}
-        }
-      }, true);
-    }
-  });
-  </script>
+
 </body>
 </html>
 

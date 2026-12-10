@@ -186,6 +186,8 @@
     <option value="TAMPLARIE_PVC">Tâmplărie PVC</option>
     <option value="TERMOPANE">Termopane (Uși - Geamuri)</option>
     <option value="ACOPERISURI">Acoperișuri</option>
+                    <option value="INSTALATII_ELECTRICE">Instalații Electrice</option>
+                    <option value="SERVICE_AUTO">Service &amp; Reparații Auto</option>
   </select>
   <label style="font-size:12px;font-weight:bold;">3. Dimensiuni (Lungime x Lățime):</label>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px;">
@@ -486,16 +488,35 @@ document.addEventListener('DOMContentLoaded', function() {
       var w = document.getElementById('fLatimeM').value;
       var p = Number(document.getElementById('fPretMpLei').value || 0);
       var osc = (dom === 'TERMOPANE' || dom === 'TAMPLARIE_PVC') ? (', Oscilobatant: ' + document.getElementById('fOscilobatantOpt').value) : '';
-      var tot = +(Number(l) * Number(w) * p).toFixed(2);
-      if ((dom === 'TERMOPANE' || dom === 'TAMPLARIE_PVC') && document.getElementById('fOscilobatantOpt').value === 'DA') tot += 150;
-
-      await fetch('/api/flux-oferte/trimite-la-firma', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clientNume: cl.nume, clientEmail: cl.email, clientTelefon: cl.telefon,
-          domeniu: dom, detaliiLucrare: l + 'm x ' + w + 'm' + osc,
-          firmaEmail: fm.email, firmaNume: fm.nume, pretMpLei: p, totalLei: tot
+      var tot = 0, detalii = '';
+            if (dom === 'INSTALATII_ELECTRICE') {
+                var tipE = (document.getElementById('fElecTip') || {}).value || '';
+                var pctE = Number((document.getElementById('fElecPuncte') || {}).value || 0);
+                var trfE = Number((document.getElementById('fElecTarif') || {}).value || 0);
+                var matE = (document.getElementById('fElecMat') || {}).value || '';
+                var matValE = Number((document.getElementById('fElecMatVal') || {}).value || 0);
+                tot = +(pctE * trfE + matValE).toFixed(2);
+                detalii = tipE + ' | ' + pctE + ' puncte x ' + trfE + ' LEI (' + matE + (matValE > 0 ? ': ' + matValE + ' LEI' : '') + ')';
+                p = trfE;
+            } else if (dom === 'SERVICE_AUTO') {
+                var tipA = (document.getElementById('fAutoTip') || {}).value || '';
+                var oreA = Number((document.getElementById('fAutoOre') || {}).value || 0);
+                var trfA = Number((document.getElementById('fAutoTarif') || {}).value || 0);
+                var pieseA = Number((document.getElementById('fAutoPiese') || {}).value || 0);
+                tot = +(oreA * trfA + pieseA).toFixed(2);
+                detalii = tipA + ' | ' + oreA + 'h x ' + trfA + ' LEI' + (pieseA > 0 ? ' + Piese: ' + pieseA + ' LEI' : '');
+                p = trfA;
+            } else {
+                tot = +(Number(l) * Number(w) * p).toFixed(2);
+                if ((dom === 'TERMOPANE' || dom === 'TAMPLARIE_PVC') && document.getElementById('fOscilobatantOpt') && document.getElementById('fOscilobatantOpt').value === 'DA') tot += 150;
+                detalii = l + 'm x ' + w + 'm' + osc;
+            }
+            await fetch('/api/flux-oferte/trimite-la-firma', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    clientNume: cl.nume, clientEmail: cl.email, clientTelefon: cl.telefon,
+                    domeniu: dom, detaliiLucrare: detalii,
+                    firmaEmail: fm.email, firmaNume: fm.nume, pretMpLei: p, totalLei: tot
         })
       });
       document.getElementById('msgFluxForm').textContent = 'Trimisă firmei spre aprobare!';

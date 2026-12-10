@@ -72,13 +72,7 @@ function incarcaUtilizatori() {
     }
     const conturiBaza = [
         { email: 'admin@leya.ro', parola: 'LeyaAdmin#2026!Secure', nume: 'LEYA Master Admin', telefon: '-', rol: 'ADMIN', domeniu: 'PVC', firmaEmail: 'admin@leya.ro' },
-        { email: 'pvc@leya.ro', parola: 'LeyaAdmin#0000!Secure', nume: 'ThermoPVC Construct SRL', telefon: '0721 100 200', rol: 'FIRMA', domeniu: 'PVC', firmaEmail: 'pvc@leya.ro', plan: 'Pro (99€/lună)', dataExpirare: dataPesteZile(25) },
-        { email: 'tabla@leya.ro', parola: 'LeyaAdmin#0001!Secure', nume: 'Acoperișuri & Tablă Pro', telefon: '0722 200 300', rol: 'FIRMA', domeniu: 'TABLA', firmaEmail: 'tabla@leya.ro', plan: 'Standard (59€/lună)', dataExpirare: dataPesteZile(2) },
-        { email: 'garduri@leya.ro', parola: 'LeyaAdmin#0002!Secure', nume: 'Garduri Metalice Rapid', telefon: '0723 300 400', rol: 'FIRMA', domeniu: 'GARDURI', firmaEmail: 'garduri@leya.ro', plan: 'Basic (29€/lună)', dataExpirare: dataPesteZile(18) },
-        { email: 'constructii@leya.ro', parola: 'LeyaAdmin#0003!Secure', nume: 'BuildMaster Construcții', telefon: '0724 400 500', rol: 'FIRMA', domeniu: 'CONSTRUCTII', firmaEmail: 'constructii@leya.ro', plan: 'Pro (99€/lună)', dataExpirare: dataPesteZile(30) },
-        { email: 'curatenie@leya.ro', parola: 'LeyaAdmin#0004!Secure', nume: 'CleanExpress Curățenie', telefon: '0725 500 600', rol: 'FIRMA', domeniu: 'CURATENIE', firmaEmail: 'curatenie@leya.ro', plan: 'Standard (59€/lună)', dataExpirare: dataPesteZile(3) },
-        { email: 'client@yahoo.com', parola: 'LeyaAdmin#0005!Secure', nume: 'Andrei Popescu', telefon: '0722 123 456', rol: 'CLIENT', firmaEmail: 'admin@leya.ro' }
-    ];
+                                                    ];
 
     let modificat = false;
     conturiBaza.forEach(cb => {
@@ -151,13 +145,13 @@ app.post('/api/auth/login', (req, res) => {
     const email = (req.body.email || '').trim().toLowerCase();
     const parola = (req.body.parola || '').trim();
     const utilizatori = incarcaUtilizatori();
-    let gasit = utilizatori.find(u => u.email.toLowerCase() === email && u.parola === parola);
+    let gasit = utilizatori.find(u => ((u.email || '').toLowerCase() === email || (u.user || '').toLowerCase() === email) && u.parola === parola);
     if (!gasit) {
         try {
             const fsLeya = require('fs');
             if (fsLeya.existsSync(''+require('path').join(__dirname,'firme-leya.json')+'')) {
                 const firmeTrial = JSON.parse(fsLeya.readFileSync(''+require('path').join(__dirname,'firme-leya.json')+'', 'utf8'));
-                const fGasita = firmeTrial.find(f => f.email && f.email.toLowerCase() === email && f.parola === parola);
+                const fGasita = firmeTrial.find(f => ((f.email || '').toLowerCase() === email || (f.user || '').toLowerCase() === email) && f.parola === parola);
                 if (fGasita) {
                     gasit = {
                         nume: fGasita.nume,
@@ -462,6 +456,40 @@ contracts.ataseazaRuteContracte(app);
 const { ataseazaLeyaApi } = require('./LEYA-API/leyaApi'); ataseazaLeyaApi(app, incarcaUtilizatori);
 const PORT = process.env.PORT
  || 8080;
+
+app.post('/api/api-inregistrare-firma', (req, res) => {
+  try {
+    const b = req.body || {};
+    const nume = String(b.nume || '').trim();
+    const user = String(b.user || '').trim().toLowerCase();
+    const email = String(b.email || '').trim().toLowerCase();
+    const parola = String(b.parola || '').trim();
+    const domeniu = String(b.domeniu || 'GENERAL').trim();
+    if (!nume || !email || !parola) return res.status(400).json({ succes: false, mesaj: 'Completeaza toate campurile!' });
+    const expira = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString();
+    const firmaNoua = {
+      nume, user: user || email, email, firmaEmail: email, parola, domeniu,
+      rol: 'FIRMA', plan: 'START (15 zile gratuite)', status: 'trial_15_zile',
+      dataInregistrare: new Date().toISOString(), dataExpirare: expira
+    };
+    const uPath = path.join(__dirname, 'utilizatori-leya.json');
+    let uList = new Array();
+    try { uList = JSON.parse(fs.readFileSync(uPath, 'utf8')); } catch (e) {}
+    if (uList.some(u => (u.email || '').toLowerCase() === email || (user && (u.user || '').toLowerCase() === user))) {
+      return res.status(400).json({ succes: false, mesaj: 'Acest User sau Email exista deja!' });
+    }
+    uList.push(firmaNoua);
+    fs.writeFileSync(uPath, JSON.stringify(uList, null, 2));
+    const regPath = path.join(__dirname, 'LEYA-VAULT', 'registru-parole.json');
+    let regList = new Array();
+    try { regList = JSON.parse(fs.readFileSync(regPath, 'utf8')); } catch (e) {}
+    regList.push(firmaNoua);
+    fs.writeFileSync(regPath, JSON.stringify(regList, null, 2));
+    res.json({ succes: true, token: 'leya-' + Date.now(), rol: 'FIRMA', nume, user: firmaNoua.user, email, domeniu });
+  } catch (err) {
+    res.status(500).json({ succes: false, mesaj: 'Eroare server la inregistrare.' });
+  }
+});
 
 app.post('/api/inregistrare-firma-noua', async (req, res) => {
   try {

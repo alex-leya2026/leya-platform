@@ -459,6 +459,467 @@
 
         <div style="background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 20px;">
             <h3 style="margin: 0 0 6px; color: #f59e0b; font-size: 20px;">3. PRO</h3>
+            v31000 -->
+﻿<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platforma LEYA — Conectăm Clienții cu Firme Verificate</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #0b1120; color: #f8fafc; line-height: 1.6; overflow-x: hidden; }
+
+    /* Bara de navigație (Navbar) */
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 8%; background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-size: 26px; font-weight: 800; letter-spacing: 1.5px; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .logo span { background: linear-gradient(135deg, #3b82f6, #06b6d4); padding: 4px 10px; border-radius: 8px; font-size: 18px; }
+    .nav-actions { display: flex; gap: 12px; align-items: center; }
+/* BARA FIXA DE JOS PENTRU LEYA / CLIENT */
+.bara-jos-leya {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #0f172a;
+    color: #38bdf8;
+    text-align: center;
+    padding: 12px 0;
+    font-weight: bold;
+    font-size: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 9999;
+}
+    /* Stiluri Butoane */
+    .btn {
+      text-decoration: none; font-weight: 600; border-radius: 10px;
+      transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    }
+    .btn-admin {
+      padding: 10px 18px; font-size: 14px; color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05);
+    }
+    .btn-admin:hover { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: #3b82f6; }
+
+    .btn-hero-primary {
+      padding: 16px 32px; font-size: 16px; color: #fff;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.5);
+    }
+    .btn-hero-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 30px -5px rgba(37, 99, 235, 0.7); }
+
+    .btn-hero-secondary {
+      padding: 16px 30px; font-size: 16px; color: #f8fafc;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-hero-secondary:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-3px); border-color: #38bdf8; }
+
+    /* Secțiunea Principală (Hero) */
+    .hero {
+      padding: 90px 8% 70px; text-align: center;
+      background: radial-gradient(circle at top center, rgba(37, 99, 235, 0.22) 0%, rgba(11, 17, 32, 0) 65%);
+    }
+    .pill-badge {
+      display: inline-block; padding: 6px 16px; border-radius: 30px; font-size: 13px; font-weight: 600;
+      background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3);
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: 48px; font-weight: 800; max-width: 820px; margin: 0 auto 20px; line-height: 1.2;
+      background: linear-gradient(to right, #ffffff, #93c5fd); -webkit-background-clip: text; background-clip:  text; -webkit-text-fill-color: transparent; 
+    }
+    .hero p { font-size: 18px; color: #94a3b8; max-width: 650px; margin: 0 auto 38px; }
+
+    .hero-buttons { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 50px; }
+
+    /* Statistici rapide de încredere */
+    .trust-bar {
+      display: flex; justify-content: center; gap: 45px; flex-wrap: wrap;
+      padding-top: 30px; border-top: 1px solid rgba(255, 255, 255, 0.08); max-width: 800px; margin: 0 auto;
+    }
+    .trust-item strong { display: block; font-size: 24px; color: #fff; }
+    .trust-item span { font-size: 13px; color: #64748b; }
+
+    /* Secțiune Carduri Roluri & Servicii */
+    .section { padding: 60px 8%; }
+    .section-header { text-align: center; margin-bottom: 45px; }
+    .section-header h2 { font-size: 32px; margin-bottom: 10px; }
+    .section-header p { color: #94a3b8; font-size: 15px; }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+    .card {
+      background: #111827; border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 30px; border-radius: 16px; transition: 0.3s;
+    }
+    .card:hover { transform: translateY(-5px); border-color: #3b82f6; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); }
+    .card-icon {
+      width: 48px; height: 48px; border-radius: 12px; background: rgba(37, 99, 235, 0.15);
+      color: #60a5fa; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: bold; margin-bottom: 18px;
+    }
+    .card h3 { font-size: 20px; margin-bottom: 10px; color: #fff; }
+    .card p { font-size: 14px; color: #94a3b8; margin-bottom: 20px; }
+    .card-link { color: #38bdf8; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .card-link:hover { text-decoration: underline; }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 30px 8%; border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: #64748b; font-size: 13px; margin-top: 40px;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 34px; }
+      .hero-buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<div style="background:#0f172a; border-bottom:1px solid #1e293b; color:#e2e8f0; text-align:center; padding:8px 14px; font-size:13px;">
+   Contact Oficial & Suport Firme / Clienți: <a href="mailto:leyaplatform@gmail.com" style="color:#38bdf8; font-weight:bold; text-decoration:none;">leyaplatform@gmail.com</a>
+</div>
+
+  <!-- Bara de Sus -->
+  <nav class="navbar">
+    <a href="/" class="logo" style="text-decoration:none; color:inherit; cursor:pointer;"><span>LY</span> PLATFORMA LEYA</a>
+    <div class="nav-actions">
+      <a href="#abonamente" class="btn btn-admin" style="border-color:#38bdf8; color:#38bdf8;">Abonamente Firme</a>
+      <a href="/login.html" class="btn btn-admin" style="background:#2563eb; border-color:#2563eb; color:#fff;">Autentificare (User & Parolă) →</a>
+    </div>
+  </nav>
+
+  <!-- Zona Principală (Hero) -->
+  <header class="hero">
+    <div class="pill-badge">✦ Platforma #1 pentru Lucrări Tehnice, Construcții & Instalații</div>
+    <h1>Găsește rapid echipa potrivită sau primește clienți noi în fiecare zi</h1>
+    <p>Descrie exact lucrarea pe care o ai de făcut în 2 minute și primești oferte transparente de la firme mici verificate din zona ta.</p>
+
+    <!-- Cele 3 Butoane Principale -->
+    
+
+    <div class="hero-buttons">
+      <a href="/cerere-lucrare.html" class="btn btn-hero-primary" style="background:#10b981;"> Cere Ofertă Lucrare (Persoane Fizice)</a>
+      <a href="#abonamente" class="btn btn-hero-primary"> Sunt Firmă — Alege Abonament</a>
+       <a href=
+    </div>
+      </div>
+      <div class="trust-item">
+        <strong>8 Domenii Tehnice</strong>
+        <span>Construcții, PVC, Tablă, Garduri, Curățenie</span>
+      </div>
+      <div class="trust-item">
+        <strong>Deviz Rapid</strong>
+        <span>Calcul estimativ clar pe suprafață</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Secțiunea Cum Funcționează -->
+  <section class="section">
+    <div class="section-header">
+      <h2>Alege cum vrei să folosești Platforma LEYA</h2>
+      <p>Fie că ai nevoie de o lucrare acasă, fie că administrezi o firmă de execuție</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">1</div>
+        <h3>Pentru Clienți (Persoane & Firme)</h3>
+        <p>Primești user și parolă dedicată și vizualizezi ofertele și devizele primite în timp real.</p>
+        <a href="/login.html" class="card-link">Intră în Portalul Client →</a>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">2</div>
+        <h3>Pentru Firme Mici & Echipe</h3>
+        <p>Alege unul dintre cele 3 abonamente lunare, plătește online cu cardul și primești contul activat.</p>
+        <a href="#abonamente" class="card-link">Vezi cele 3 abonamente lunare ↓</a>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">3</div>
+        <h3>Panou Management & Devize</h3>
+        <p>Gestionează cererile primite și calculează automat prețul pe metru pătrat cu tarifele tale.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+    <a href="/login.html" class="card-link">Autentificare Firmă →</a>
+    <a href="#inregistrareFirma" onclick="const el=document.getElementById('leyaTrialEmail')||document.querySelector('input[type=email]'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'}); el.focus();}" class="card-link" style="background:#38bdf8; color:#0f172a; padding:6px 12px; border-radius:8px; font-weight:bold; text-decoration:none;">Cont Nou (15 Zile Gratuite) →</a>
+</div>
+      </div>
+    </div>
+  </section>
+<!-- SECȚIUNEA EXPLICAȚII, CIFRE & EXEMPLE (PENTRU CLIENȚI ȘI FIRME ABONATE) -->
+  <section class="section" style="padding-top:10px;">
+    <div class="section-header">
+      <h2>Cum funcționează Platforma LEYA și ce primești concret?</h2>
+      <p>Transparență totală atât pentru clienții care caută echipe serioase, cât și pentru firmele care își gestionează ofertele</p>
+    </div>
+
+    <!-- Cifre Rețea & Firme Conectate -->
+    <div class="cards-grid" style="margin-bottom:36px;">
+      <div class="card" style="text-align:center; border-color:#38bdf8;">
+        <div style="font-size:36px; font-weight:800; color:#38bdf8; margin-bottom:6px;">48+ Firme</div>
+        <h3 style="margin-bottom:6px;">Firme Conectate & Active</h3>
+        <p>Echipe verificabile din Construcții, PVC, Acoperișuri, Garduri și Curățenie pregătite să preia lucrări.</p>
+      </div>
+
+      <div class="card" style="text-align:center; border-color:#10b981;">
+        <div style="font-size:36px; font-weight:800; color:#10b981; margin-bottom:6px;">320+ Devize</div>
+        <h3 style="margin-bottom:6px;">Oferte Calculate Automat</h3>
+        <p>Calcul rapid pe metru pătrat sau bucată, cu prețuri clare și fără erori de calcul.</p>
+      </div>
+
+      <div class="card" style="text-align:center; border-color:#f59e0b;">
+        <div style="font-size:36px; font-weight:800; color:#f59e0b; margin-bottom:6px;">100% Izolat</div>
+        <h3 style="margin-bottom:6px;">Conturi Securizate Individual</h3>
+        <p>Fiecare firmă își vede doar tarifele și clienții ei, iar fiecare client își vede doar propriile oferte.</p>
+      </div>
+    </div>
+
+    <!-- Ce primește fiecare: Clientul vs Firma Abonată -->
+    <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom:36px;">
+      <div class="card" style="border-left:4px solid #10b981;">
+        <div style="font-size:12px; font-weight:700; color:#10b981; text-transform:uppercase; margin-bottom:6px;">PENTRU CLIENȚI (BENEFICIARI LUCRĂRI)</div>
+        <h3 style="font-size:20px; margin-bottom:10px;">Ce câștigi ca beneficiar al lucrării:</h3>
+        <ul style="list-style:none; padding:0; margin:0; font-size:14px; color:#cbd5e1; line-height:1.9;">
+          <li>✓ <strong>Acces la firme verificate:</strong> Ești conectat rapid cu echipe active pe domeniul lucrării tale.</li>
+          <li>✓ <strong>Deviz clar la centimă:</strong> Vezi exact suprafața (m²), tariful unitar și prețul final, fără surprize.</li>
+          <li>✓ <strong>Portal privat cu User & Parolă:</strong> Intri oricând în contul tău și verifici toate ofertele primite.</li>
+          <li>✓ <strong>Zero bătăi de cap:</strong> Nu pierzi zile întregi căutând meseriași neserioși.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-left:4px solid #38bdf8;">
+        <div style="font-size:12px; font-weight:700; color:#38bdf8; text-transform:uppercase; margin-bottom:6px;">PENTRU FIRME & ECHIPE (ABONAȚI)</div>
+        <h3 style="font-size:20px; margin-bottom:10px;">Ce cumperi concret cu abonamentul:</h3>
+        <ul style="list-style:none; padding:0; margin:0; font-size:14px; color:#cbd5e1; line-height:1.9;">
+          <li>✓ <strong>Panoul tău privat de administrare:</strong> Îți configurezi singur prețurile și manopera pe m².</li>
+          <li>✓ <strong>Calculator instant de oferte:</strong> Introduci suprafața clientului și devizul se generează în 5 secunde.</li>
+          <li>✓ <strong>Creezi conturi pentru clienții tăi:</strong> Generezi user și parolă pentru fiecare client în parte.</li>
+          <li>✓ <strong>Rețea activă & vizibilitate:</strong> Ești listat în platformă pentru a prelua cereri noi de lucrări.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Exemple Concrete de Utilizare -->
+    <div class="section-header" style="margin-top:10px;">
+      <h2 style="font-size:24px;">Exemple reale din platformă</h2>
+      <p>Vezi cum se calculează și se trimite o ofertă în câteva secunde</p>
+    </div>
+
+    <div class="cards-grid" style="margin-bottom:36px;">
+      <div class="card" style="background:rgba(15,23,42,0.9);">
+        <div style="font-size:12px; font-weight:700; color:#38bdf8; margin-bottom:6px;">EXEMPLU 1 • TÂMPLĂRIE PVC</div>
+        <h3>Fereastră PVC 6 Camere + Tripan</h3>
+        <p style="margin-bottom:10px;">Firma își setează tariful propriu de <strong>145 €/m²</strong> în panoul ei de prețuri.</p>
+        <div style="background:#1e293b; padding:12px; border-radius:8px; font-size:13px; color:#e2e8f0; border-left:3px solid #38bdf8;">
+          Suprafață lucrare: <strong>4.5 m²</strong> → Platforma calculează automat <strong>652.50 €</strong> și afișează devizul în contul clientului.
+        </div>
+      </div>
+
+      <div class="card" style="background:rgba(15,23,42,0.9);">
+        <div style="font-size:12px; font-weight:700; color:#10b981; margin-bottom:6px;">EXEMPLU 2 • ACOPERIȘURI & TABLĂ</div>
+        <h3>Montaj Acoperiș Tablă Tip Țiglă</h3>
+        <p style="margin-bottom:10px;">Firma alege lucrarea din lista ei de tarife (ex: <strong>48 €/m²</strong> materiale + montaj).</p>
+        <div style="background:#1e293b; padding:12px; border-radius:8px; font-size:13px; color:#e2e8f0; border-left:3px solid #10b981;">
+          Suprafață casă: <strong>140 m²</strong> → Deviz generat pe loc: <strong>6.720 €</strong>, gata de vizualizat de beneficiar.
+        </div>
+      </div>
+
+      <div class="card" style="background:rgba(15,23,42,0.9);">
+        <div style="font-size:12px; font-weight:700; color:#f59e0b; margin-bottom:6px;">EXEMPLU 3 • CONSTRUCȚII & GARDURI</div>
+        <h3>Gard Metalic / Renovare Completă</h3>
+        <p style="margin-bottom:10px;">Fiecare firmă abonată are propriul ei catalog privat pe care îl poate modifica oricând.</p>
+        <div style="background:#1e293b; padding:12px; border-radius:8px; font-size:13px; color:#e2e8f0; border-left:3px solid #f59e0b;">
+          Clientul primește user și parolă, intră pe <strong>leyaplatform.com</strong> și vede oferta exactă a firmei tale.
+        </div>
+      </div>
+    </div>
+
+    <!-- Întrebări Frecvente (FAQ) -->
+    <div class="section-header" style="margin-top:10px;">
+      <h2 style="font-size:24px;">Întrebări frecvente înainte de activare</h2>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <h3>1. Cum primesc userul și parola după abonare?</h3>
+        <p>După ce alegi unul dintre cele 3 abonamente și completezi datele firmei, administratorul îți activează contul și primești userul și parola dedicate pe e-mail/telefon.</p>
+      </div>
+
+      <div class="card">
+        <h3>2. Îmi vede altă firmă prețurile sau clienții?</h3>
+        <p>Nu. Datele sunt 100% izolate: nicio altă firmă nu are acces la tarifele tale sau la lista clienților pe care îi creezi în contul tău.</p>
+      </div>
+
+      <div class="card">
+        <h3>3. Pot trece ulterior la un abonament mai mare?</h3>
+        <p>Da, oricând. Poți începe cu <strong>Start (29 €)</strong> și poți face upgrade la <strong>Standard (59 €)</strong> sau <strong>Pro (99 €)</strong> pe măsură ce îți crește volumul de lucrări.</p>
+      </div>
+    </div>
+  </section>
+  <!-- SECȚIUNEA ABONAMENTE CU PLATĂ ONLINE CU CARDUL -->
+  <section class="section" id="abonamente" style="padding-top:20px;">
+    <div class="section-header">
+      <h2>Abonamente Lunare pentru Firme</h2>
+      <p>Selectează pachetul potrivit, achită online cu cardul și primești imediat userul și parola de acces</p>
+    </div>
+
+    <div class="cards-grid">
+      <!-- Abonament 1: START -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div style="font-size:12px; font-weight:700; color:#38bdf8; text-transform:uppercase; margin-bottom:6px;">Pachet 1</div>
+          <h3 style="font-size:22px; margin-bottom:4px;">Abonament START</h3>
+          <div style="font-size:32px; font-weight:800; color:#fff; margin:12px 0;">29 € <span style="font-size:14px; font-weight:400; color:#94a3b8;">/ lună</span></div>
+          <ul style="list-style:none; padding:0; margin:16px 0; font-size:14px; color:#cbd5e1; line-height:2;">
+            <li>✓ 1 Domeniu de activitate activ</li>
+            <li>✓ Panou propriu de tarife & devize</li>
+            <li>✓ Până la 15 oferte / clienți activi</li>
+            <li>✓ User și parolă dedicată</li>
+          </ul>
+        </div>
+        <button onclick="deschidePlataAbonament('Abonament START', '29 € / lună', 'https://stripe.com')" class="btn btn-hero-secondary" style="width:100%; cursor:pointer; text-align:center;">Plătește cu Cardul — 29 €</button>
+      </div>
+
+      <!-- Abonament 2: STANDARD -->
+      <div class="card" style="border:2px solid #3b82f6; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div style="display:inline-block; background:#2563eb; color:#fff; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; margin-bottom:8px;">CEL MAI ALES</div>
+          <h3 style="font-size:22px; margin-bottom:4px;">Abonament STANDARD</h3>
+          <div style="font-size:32px; font-weight:800; color:#fff; margin:12px 0;">59 € <span style="font-size:14px; font-weight:400; color:#94a3b8;">/ lună</span></div>
+          <ul style="list-style:none; padding:0; margin:16px 0; font-size:14px; color:#cbd5e1; line-height:2;">
+            <li>✓ Până la 3 Domenii de activitate</li>
+            <li>✓ Calculator automat devize & tarife</li>
+            <li>✓ Clienți și oferte nelimitate</li>
+            <li>✓ Activare prioritară user & parolă</li>
+          </ul>
+        </div>
+        <button onclick="deschidePlataAbonament('Abonament STANDARD', '59 € / lună', 'https://stripe.com')" class="btn btn-hero-primary" style="width:100%; cursor:pointer; text-align:center;">Plătește cu Cardul — 59 €</button>
+      </div>
+
+      <!-- Abonament 3: PRO -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div style="font-size:12px; font-weight:700; color:#10b981; text-transform:uppercase; margin-bottom:6px;">Pachet 3</div>
+          <h3 style="font-size:22px; margin-bottom:4px;">Abonament PRO</h3>
+          <div style="font-size:32px; font-weight:800; color:#fff; margin:12px 0;">99 € <span style="font-size:14px; font-weight:400; color:#94a3b8;">/ lună</span></div>
+          <ul style="list-style:none; padding:0; margin:16px 0; font-size:14px; color:#cbd5e1; line-height:2;">
+            <li>✓ Toate cele 5 Domenii incluse</li>
+            <li>✓ Conturi multiple pentru echipă</li>
+            <li>✓ Vizibilitate maximă în platformă</li>
+            <li>✓ Suport tehnic dedicat 24/7</li>
+          </ul>
+        </div>
+        <button onclick="deschidePlataAbonament('Abonament PRO', '99 € / lună', 'https://stripe.com')" class="btn btn-hero-secondary" style="width:100%; cursor:pointer; text-align:center;">Plătește cu Cardul — 99 €</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fereastră Plată Card Online -->
+  <div id="modal-plata-card" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.85); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#0f172a; border:1px solid #334155; border-radius:16px; padding:24px; max-width:420px; width:100%; color:#fff;">
+      <h3 id="titlu-abonament-ales" style="margin:0 0 6px 0; font-size:20px;">Activare Abonament</h3>
+      <p id="pret-abonament-ales" style="margin:0 0 16px 0; color:#38bdf8; font-weight:700;"></p>
+      <label style="display:block; font-size:12px; color:#94a3b8; margin-bottom:4px;">Nume Firmă / Persoană:</label>
+      <input type="text" id="pay-nume" placeholder="ex: Construct SRL" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; margin-bottom:10px; box-sizing:border-box;">
+      <label style="display:block; font-size:12px; color:#94a3b8; margin-bottom:4px;">E-mail (pe care vei primi userul și parola):</label>
+      <input type="email" id="pay-email" placeholder="ex: contact@firma.ro" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; margin-bottom:10px; box-sizing:border-box;">
+      <label style="display:block; font-size:12px; color:#94a3b8; margin-bottom:4px;">Telefon:</label>
+      <input type="text" id="pay-telefon" placeholder="ex: 0722123456" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; margin-bottom:16px; box-sizing:border-box;">
+      <button onclick="continuaSprePlataCard()" style="width:100%; padding:12px; border:none; border-radius:8px; background:#2563eb; color:#fff; font-weight:700; cursor:pointer; margin-bottom:8px;">Continuă spre Plata cu Cardul →</button>
+      <button onclick="document.getElementById('modal-plata-card').style.display='none'" style="width:100%; padding:10px; border:1px solid #334155; border-radius:8px; background:transparent; color:#94a3b8; cursor:pointer;">Renunță</button>
+    </div>
+  </div>
+
+  <script>
+    let linkStripeSelectat = '';
+    let numePlanSelectat = '';
+    function deschidePlataAbonament(numePlan, pretPlan, linkStripe) {
+      numePlanSelectat = numePlan;
+      linkStripeSelectat = linkStripe;
+      document.getElementById('titlu-abonament-ales').textContent = numePlan;
+      document.getElementById('pret-abonament-ales').textContent = 'Tarif: ' + pretPlan;
+      document.getElementById('modal-plata-card').style.display = 'flex';
+    }
+    function continuaSprePlataCard() {
+      const nume = document.getElementById('pay-nume').value.trim();
+      const email = document.getElementById('pay-email').value.trim();
+      const tel = document.getElementById('pay-telefon').value.trim();
+      if (!nume || !email || !tel) return alert('Completează numele firmei, e-mailul și telefonul înainte de plată!');
+      alert('Datele firmei "' + nume + '" au fost înregistrate! După confirmarea plății cu cardul, vei primi pe ' + email + ' userul și parola de acces.');
+      if (linkStripeSelectat && !linkStripeSelectat.includes('test_')) {
+        window.open(linkStripeSelectat + '?prefilled_email=' + encodeURIComponent(email), '_blank');
+      }
+      document.getElementById('modal-plata-card').style.display = 'none';
+    }
+  </script>
+
+  <footer>
+    © 2026 Platforma LEYA — Management Tehnic, Oferte & Parteneriate Firme Mici.
+  </footer>
+
+  <div class="bara-jos-leya" id="bara-jos">
+    LEYA - Platforma Conectare Clienti si Firme
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const rolSalvat = localStorage.getItem('leya_rol');
+      const numeSalvat = localStorage.getItem('leya_nume');
+      const bara = document.getElementById('bara-jos');
+
+      if (rolSalvat === 'ADMIN') {
+        bara.innerText = 'LEYA';
+        bara.style.backgroundColor = '#0f172a';
+        bara.style.color = '#38bdf8';
+      } else if (rolSalvat === 'CLIENT') {
+        bara.innerText = 'Cont Client: ' + numeSalvat + ' | Verificare Oferte';
+        bara.style.backgroundColor = '#1e293b';
+        bara.style.color = '#10b981';
+      }
+    });
+  </script>
+<!-- MODUL LEYA-TRIAL + LEYA-CONTRACTS + LEYA-SECURITY PE PRIMA PAGINA -->
+<section id="leya-abonamente-trial" style="max-width: 1100px; margin: 40px auto; padding: 28px; background: #0f172a; color: #f8fafc; border-radius: 16px; border: 1px solid #334155; font-family: Arial, sans-serif;">
+    <div style="text-align: center; margin-bottom: 26px;">
+        <span style="background: #10b981; color: #052e16; font-weight: bold; padding: 5px 14px; border-radius: 20px; font-size: 13px;">ÎNREGISTRARE FIRMĂ & ABONAMENTE LEYA</span>
+        <h2 style="margin: 12px 0 8px; font-size: 26px; color: #ffffff;">Testează gratuit 15 zile sau alege abonamentul potrivit firmei tale</h2>
+        <p style="margin: 0; color: #94a3b8; font-size: 15px;">Un singur cont, același user și aceeași parolă pe toată durata colaborării. Fără obligații și fără retrageri automate după cele 15 zile.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 30px;">
+        <div style="background: #1e293b; border: 2px solid #10b981; border-radius: 12px; padding: 20px; position: relative;">
+            <span style="position: absolute; top: -12px; right: 14px; background: #10b981; color: #052e16; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 12px;">15 ZILE GRATUITE</span>
+            <h3 style="margin: 0 0 6px; color: #10b981; font-size: 20px;">1. START</h3>
+            <div style="font-size: 28px; font-weight: bold; margin-bottom: 12px;">29 € <span style="font-size: 14px; color: #94a3b8; font-weight: normal;">/ lună</span></div>
+            <ul style="margin: 0; padding-left: 18px; color: #e2e8f0; font-size: 14px; line-height: 1.7;">
+                <li>1 domeniu de activitate activ</li>
+                <li>Panou propriu de tarife și devize</li>
+                <li>Până la 15 oferte / clienți activi</li>
+                <li>User și parolă dedicată</li>
+                <li><strong>Singurul plan cu 15 zile gratuite</strong></li>
+            </ul>
+        </div>
+
+        <div style="background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 20px;">
+            <h3 style="margin: 0 0 6px; color: #38bdf8; font-size: 20px;">2. STANDARD</h3>
+            <div style="font-size: 28px; font-weight: bold; margin-bottom: 12px;">59 € <span style="font-size: 14px; color: #94a3b8; font-weight: normal;">/ lună</span></div>
+            <ul style="margin: 0; padding-left: 18px; color: #e2e8f0; font-size: 14px; line-height: 1.7;">
+                <li>Până la 3 domenii de activitate</li>
+                <li>Calculator automat devize și tarife</li>
+                <li>Clienți și oferte nelimitate</li>
+                <li>Activare prioritară user și parolă</li>
+                <li style="color: #94a3b8;">Fără gratuitate (cu plată de la activare)</li>
+            </ul>
+        </div>
+
+        <div style="background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 20px;">
+            <h3 style="margin: 0 0 6px; color: #f59e0b; font-size: 20px;">3. PRO</h3>
             <div style="font-size: 28px; font-weight: bold; margin-bottom: 12px;">99 € <span style="font-size: 14px; color: #94a3b8; font-weight: normal;">/ lună</span></div>
             <ul style="margin: 0; padding-left: 18px; color: #e2e8f0; font-size: 14px; line-height: 1.7;">
                 <li>Toate cele 5 domenii incluse</li>
