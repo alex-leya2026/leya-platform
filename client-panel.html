@@ -209,7 +209,7 @@ function initPanelFirmaLeya() {
     var stT = document.createElement('div'); stT.style.cssText = 'margin-top:8px;font-size:12px;font-weight:bold;color:#059669;';
     btnT.onclick = async function() {
       var val = Number(inT.value || 0); if (val <= 0) { stT.style.color = '#dc2626'; stT.textContent = 'Introdu un preț valid!'; return; }
-      var r = await fetch('/api/firma/salveaza-tarif', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: emailU, tarif: val, unitate: selU.value }) });
+      var r = await fetch('/api/firma/salveaza-tarif', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: emailU, nume: (document.querySelector('h1,h2') ? document.querySelector('h1,h2').textContent.replace(/Bun venit,\s*/i,'').replace(/!$/,'').trim() : ''), tarif: val, unitate: selU.value }) });
       var res = await r.json();
       if (res.ok && res.user) { localStorage.setItem('leya_user', JSON.stringify(res.user)); localStorage.setItem('user_current', JSON.stringify(res.user)); stT.style.color = '#059669'; stT.textContent = 'Tarif salvat instant: ' + val + ' LEI / ' + selU.value; }
     };
