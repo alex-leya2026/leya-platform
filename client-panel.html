@@ -1,3 +1,4 @@
+<!-- v49000 -->
 <!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -180,5 +181,46 @@
 
         incarcaDateStrictPersonale();
     </script>
+<script id="leyaClientPanelPas7">
+function initPanelFirmaLeya() {
+  var rawU = localStorage.getItem('leya_user') || localStorage.getItem('user_current') || localStorage.getItem('currentUser') || '';
+  var u = null; try { u = JSON.parse(rawU); } catch (e) {}
+  var emailU = u ? String(u.email || '').trim().toLowerCase() : '';
+  if (!document.getElementById('panouSetariFirmaCP')) {
+    var wrap = document.createElement('div');
+    wrap.id = 'panouSetariFirmaCP';
+    wrap.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:18px 0;';
+    var c1 = document.createElement('div');
+    c1.style.cssText = 'background:#fff;border:2px solid #2563eb;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.05);';
+    c1.innerHTML = '<h3 style="margin:0 0 6px;color:#1d4ed8;font-size:18px;">1. Cereri de ofertă</h3><p style="margin:0 0 8px;color:#475569;font-size:13px;">Clasificare automată (De aprobat / Aprobate) și istoric complet pentru clienții tăi.</p><div id="listaIstoricCereriCP" style="max-height:150px;overflow-y:auto;border-top:1px solid #e2e8f0;padding-top:8px;font-size:12px;">Momentan nu există cereri înregistrate.</div>';
+    var c2 = document.createElement('div');
+    c2.id = 'cardPreturiPropriiCP';
+    c2.style.cssText = 'background:#fff;border:2px solid #2563eb;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.05);';
+    c2.innerHTML = '<h3 style="margin:0 0 6px;color:#1d4ed8;font-size:18px;">2. Prețuri proprii</h3><p style="margin:0 0 10px;color:#475569;font-size:13px;">Setează tarifele tale (mp / ml / mc / oră) cu actualizare instantă.</p>';
+    var row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:1fr 110px;gap:8px;margin-bottom:10px;';
+    var inT = document.createElement('input'); inT.type = 'number'; inT.placeholder = 'Preț (LEI)'; inT.style.cssText = 'padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:14px;';
+    if (u && u.tarif) inT.value = u.tarif;
+    var selU = document.createElement('select'); selU.style.cssText = 'padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:14px;';
+    ['mp','ml','mc','ora','buc'].forEach(function(x){ var o = document.createElement('option'); o.value = x; o.textContent = 'LEI / ' + x; selU.appendChild(o); });
+    if (u && u.unitate) selU.value = u.unitate;
+    row.append(inT, selU);
+    var btnT = document.createElement('button'); btnT.type = 'button'; btnT.textContent = 'Salvează tariful meu'; btnT.style.cssText = 'width:100%;background:#1d4ed8;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;';
+    var stT = document.createElement('div'); stT.style.cssText = 'margin-top:8px;font-size:12px;font-weight:bold;color:#059669;';
+    btnT.onclick = async function() {
+      var val = Number(inT.value || 0); if (val <= 0) { stT.style.color = '#dc2626'; stT.textContent = 'Introdu un preț valid!'; return; }
+      var r = await fetch('/api/firma/salveaza-tarif', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: emailU, tarif: val, unitate: selU.value }) });
+      var res = await r.json();
+      if (res.ok && res.user) { localStorage.setItem('leya_user', JSON.stringify(res.user)); localStorage.setItem('user_current', JSON.stringify(res.user)); stT.style.color = '#059669'; stT.textContent = 'Tarif salvat instant: ' + val + ' LEI / ' + selU.value; }
+    };
+    c2.append(row, btnT, stT); wrap.append(c1, c2);
+    var mainEl = document.querySelector('main, .main-content, .content') || document.body;
+    var h1 = mainEl.querySelector('h1, h2');
+    if (h1 && h1.parentNode) h1.parentNode.insertBefore(wrap, h1.nextSibling.nextSibling || h1.nextSibling);
+    else mainEl.insertBefore(wrap, mainEl.firstChild);
+  }
+}
+setTimeout(initPanelFirmaLeya, 250);
+</script>
 </body>
 </html>
